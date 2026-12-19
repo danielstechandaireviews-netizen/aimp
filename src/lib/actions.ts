@@ -1,12 +1,14 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getMasteryProgram, priceLabel } from "@/content/mastery";
+import { getMasteryProgram, masteryBundle, nairaLabel, priceLabel } from "@/content/mastery";
 import { bootcamp, currentCohort, getBootcampRoute } from "@/content/bootcamps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { sendLeadMagnet, sendNotification, sendRegistrationConfirmation } from "@/lib/email";
 import { subscribe } from "@/lib/newsletter";
 import { HONEYPOT_FIELD, type FormState } from "@/lib/form-state";
+import { createNairaPayment, isFlutterwaveConfigured, newTxRef } from "@/lib/flutterwave";
 import { addRegistration } from "@/lib/registrations";
 import {
   masteryRegistrationSchema,
@@ -187,12 +189,18 @@ export async function registerForMastery(_prev: FormState, formData: FormData): 
   if ("error" in result) return result.error!;
   const d = result.data;
   const program = getMasteryProgram(d.route)!;
+  // What they're buying: this masterclass, or all three.
+  const ticket = d.ticket === "bundle" ? masteryBundle : program;
+  const usd = priceLabel(ticket);
   const firstName = d.name.split(" ")[0];
-  const chat = whatsappUrl(`Hi Daniel, I just registered for the ${program.title} (${program.dates}). My name is ${d.name}.`);
+  const chat = whatsappUrl(`Hi Daniel, I just registered for the ${ticket.title} (${ticket.dates}). My name is ${d.name}.`);
+
+  const payByCard = d.payWith === "card" && Boolean(ticket.selfanyUrl);
+  const payInNaira = d.payWith === "naira" && ticket.priceNGN !== null && isFlutterwaveConfigured();
 
   const saved = await addRegistration({
-    cohort: program.id,
-    route: program.route,
+    cohort: ticket.id,
+    route: ticket.route,
     full_name: d.name,
     email: d.email,
     whatsapp: d.whatsapp,
@@ -201,44 +209,71 @@ export async function registerForMastery(_prev: FormState, formData: FormData): 
     goal: d.goal || null,
     source: d.source || null,
   });
+  const isNew = !(saved.ok && saved.duplicate);
 
-  if (saved.ok && saved.duplicate) {
+  if (isNew) {
+    const notified = await sendNotification(
+      `New ${ticket.name} registration`,
+      {
+        Ticket: `${ticket.title}, ${ticket.dates} (${usd})`,
+        "Registered from": program.title,
+        "Paying with": payByCard ? "Card, USD (Selfany)" : payInNaira ? "Naira (Flutterwave)" : "WhatsApp / manual",
+        Name: d.name,
+        Email: d.email,
+        WhatsApp: d.whatsapp,
+        Country: d.country,
+        Experience: d.experience,
+        Goal: d.goal,
+        Source: d.source,
+      },
+      d.email,
+    );
+    if (!saved.ok && !notified.ok) return { status: "error", message: GENERIC_ERROR, values: result.values };
+  }
+
+  // Card payments: Selfany's checkout takes it from here (set its post-purchase redirect to your dashboard).
+  if (payByCard) redirect(ticket.selfanyUrl);
+
+  if (payInNaira) {
+    const payment = await createNairaPayment({
+      txRef: newTxRef(ticket.route),
+      amount: ticket.priceNGN!,
+      redirectUrl: absoluteUrl("/payment/flutterwave"),
+      customer: { email: d.email, name: d.name, phone: d.whatsapp },
+      title: ticket.title,
+      description: `${ticket.title}, ${ticket.dates} · ${nairaLabel(ticket.priceNGN!)}`,
+    });
+    if (!payment.ok) {
+      return {
+        status: "error",
+        message: "Your details are saved, but the naira payment couldn't start. Please try again in a minute, or message Daniel on WhatsApp.",
+        values: result.values,
+      };
+    }
+    redirect(payment.link);
+  }
+
+  // No online checkout set up for this ticket: Daniel follows up on WhatsApp.
+  if (!isNew) {
     return {
       status: "success",
-      message: `${firstName}, you're already registered for ${program.name}. Daniel will be in touch on WhatsApp.`,
+      message: `${firstName}, you're already registered for the ${ticket.title}. Daniel will be in touch on WhatsApp.`,
       data: { whatsappUrl: chat },
     };
   }
-
-  const notified = await sendNotification(
-    `New ${program.name} registration`,
-    {
-      Program: `${program.title}, ${program.dates}`,
-      Name: d.name,
-      Email: d.email,
-      WhatsApp: d.whatsapp,
-      Country: d.country,
-      Experience: d.experience,
-      Goal: d.goal,
-      Source: d.source,
-    },
-    d.email,
-  );
-  if (!saved.ok && !notified.ok) return { status: "error", message: GENERIC_ERROR, values: result.values };
-
   const confirmed = await sendRegistrationConfirmation(d.email, firstName, {
-    track: program.name,
-    cohort: program.title,
-    program: program.title,
-    dates: program.dates,
-    price: priceLabel(program),
+    track: ticket.name,
+    cohort: ticket.title,
+    program: ticket.title,
+    dates: ticket.dates,
+    price: usd,
     whatsappUrl: chat,
   });
   if (!confirmed.ok) console.error("[mastery] confirmation email failed:", confirmed.error);
 
   return {
     status: "success",
-    message: `You're registered for ${program.name}, ${firstName}! Daniel will message you on WhatsApp with payment details for your ${priceLabel(program)} seat.`,
+    message: `You're registered for the ${ticket.title}, ${firstName}! Daniel will message you on WhatsApp with payment details for your ${usd} seat.`,
     data: { whatsappUrl: chat },
   };
 }

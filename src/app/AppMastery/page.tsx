@@ -13,5 +13,6 @@ export const metadata = buildMetadata({
 });
 
 export default async function AppMasteryPage({ searchParams }: PageProps<"/AppMastery">) {
-  return <MasterySalesPage program={program} source={sourceFrom((await searchParams).ref)} />;
+  const q = await searchParams;
+  return <MasterySalesPage program={program} source={sourceFrom(q.ref)} defaultTicket={q.ticket === "bundle" ? "bundle" : "single"} />;
 }

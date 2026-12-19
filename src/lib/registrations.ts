@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { MasteryRoute } from "@/content/mastery";
+import type { MasteryTicketRoute } from "@/content/mastery";
 import type { BootcampRoute } from "@/content/bootcamps";
 import { env } from "@/lib/email";
 
@@ -17,7 +17,7 @@ export interface Registration {
   id: string;
   created_at: string;
   cohort: string;
-  route: BootcampRoute | MasteryRoute;
+  route: BootcampRoute | MasteryTicketRoute;
   full_name: string;
   email: string;
   whatsapp: string;
@@ -25,9 +25,15 @@ export interface Registration {
   experience: string;
   goal: string | null;
   source: string | null;
+  /** Set once a payment is verified (needs supabase/payments.sql). */
+  payment_status?: string | null;
+  payment_ref?: string | null;
+  paid_amount?: number | null;
+  paid_currency?: string | null;
+  paid_at?: string | null;
 }
 
-export type NewRegistration = Omit<Registration, "id" | "created_at">;
+export type NewRegistration = Omit<Registration, "id" | "created_at" | "payment_status" | "payment_ref" | "paid_amount" | "paid_currency" | "paid_at">;
 export type SaveResult = { ok: true; duplicate: boolean } | { ok: false; error: string };
 export type ListResult = { ok: true; rows: Registration[] } | { ok: false; error: string };
 
@@ -135,4 +141,48 @@ export async function listRegistrations(cohort: string): Promise<ListResult> {
 
   if (storeMode() === "none") return { ok: false, error: "Database is not configured" };
   return { ok: true, rows: (await readLocal()).filter((r) => r.cohort === cohort) };
+}
+
+/** Records a verified payment on a registration. Needs the columns from supabase/payments.sql. */
+export async function markRegistrationPaid(
+  key: { cohort: string; route: string; email: string },
+  payment: { ref: string; amount: number; currency: string },
+): Promise<{ ok: boolean; error?: string }> {
+  const update = {
+    payment_status: "paid",
+    payment_ref: payment.ref,
+    paid_amount: payment.amount,
+    paid_currency: payment.currency,
+    paid_at: new Date().toISOString(),
+  };
+  const email = key.email.toLowerCase();
+  const db = supabase();
+
+  if (db) {
+    try {
+      const query = new URLSearchParams({ cohort: `eq.${key.cohort}`, route: `eq.${key.route}`, email: `eq.${email}` });
+      const res = await fetch(`${db.url}?${query}`, {
+        method: "PATCH",
+        headers: { ...db.headers, Prefer: "return=minimal" },
+        body: JSON.stringify(update),
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        console.error("[registrations] Supabase payment update failed:", res.status, await res.text());
+        return { ok: false, error: "Database error" };
+      }
+      return { ok: true };
+    } catch (err) {
+      console.error("[registrations] Supabase payment update error:", err);
+      return { ok: false, error: "Database error" };
+    }
+  }
+
+  if (storeMode() === "none") return { ok: false, error: "Database is not configured" };
+  const rows = await readLocal();
+  const row = rows.find((r) => r.cohort === key.cohort && r.route === key.route && r.email === email);
+  if (!row) return { ok: false, error: "Registration not found" };
+  Object.assign(row, update);
+  await writeFile(localFile, JSON.stringify(rows, null, 2));
+  return { ok: true };
 }

@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { priceLabel, type MasteryProgram } from "@/content/mastery";
+import { masteryBundle, masteryPrograms, nairaLabel, priceLabel, type MasteryProgram } from "@/content/mastery";
 import { siteConfig, whatsappUrl } from "@/content/site";
-import { testimonials } from "@/content/testimonials";
 import { JsonLd } from "@/components/shared/json-ld";
+import { isFlutterwaveConfigured } from "@/lib/flutterwave";
 import { faqJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { MasteryCountdown } from "./countdown";
 import { lora, montserrat } from "./fonts";
-import { MasteryRegistrationForm } from "./registration-form";
+import { MasteryRegistrationForm, type Ticket, type TicketOption } from "./registration-form";
 
 const REGISTER = "#register";
 
@@ -60,8 +60,30 @@ function Portrait({ size }: { size: "sm" | "lg" }) {
   );
 }
 
-export function MasterySalesPage({ program: p, source }: { program: MasteryProgram; source: string }) {
+const BUNDLE_HREF = "?ticket=bundle#register";
+
+export function MasterySalesPage({ program: p, source, defaultTicket }: { program: MasteryProgram; source: string; defaultTicket?: Ticket }) {
   const price = priceLabel(p);
+  const bundlePrice = priceLabel(masteryBundle);
+  const bundleSaving = p.price * masteryPrograms.length - masteryBundle.price;
+  const testimonials = p.testimonials;
+  const naira = isFlutterwaveConfigured();
+  const tickets: Record<Ticket, TicketOption> = {
+    single: {
+      label: p.title,
+      note: `${p.dates} · 3 live evenings`,
+      usd: price,
+      ngn: naira && p.priceNGN ? nairaLabel(p.priceNGN) : null,
+      card: Boolean(p.selfanyUrl),
+    },
+    bundle: {
+      label: "All 3 masterclasses (best value)",
+      note: `Agent, App and Automation Mastery · save $${bundleSaving}`,
+      usd: bundlePrice,
+      ngn: naira && masteryBundle.priceNGN ? nairaLabel(masteryBundle.priceNGN) : null,
+      card: Boolean(masteryBundle.selfanyUrl),
+    },
+  };
   const askOnWhatsApp = whatsappUrl(`Hi Daniel, I have a question about the ${p.title}.`);
   const countdown = <MasteryCountdown to={p.startsAt} state={`Live Online · ${p.dates}`} sub={p.starts} />;
   const year = new Date().getFullYear();
@@ -99,11 +121,14 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
             <div className="order-2 mx-auto mb-6 max-w-2xl md:order-1">{countdown}</div>
             <div className="order-2 mx-auto mb-10 max-w-2xl border-l-4 border-yellow-500 bg-yellow-100 p-4 text-left font-sans text-sm font-semibold text-gray-900 md:order-1 md:text-base">
               <span className="font-black text-red-600">ATTENTION:</span> {p.name} goes live <strong>{p.dates}</strong>. Seats are kept small so
-              everyone gets real help on Day 3. Get in now at the early price of just <strong>{price}</strong>
-              {p.compareAtPrice && <> (regular price ${p.compareAtPrice})</>}.
+              everyone gets real help on Day 3. Your seat is just <strong>{price}</strong>, or{" "}
+              <a href={BUNDLE_HREF} className="text-blue-700 underline">
+                get all 3 masterclasses for <strong>{bundlePrice}</strong>
+              </a>
+              .
             </div>
             <div className="order-1 mb-10 md:order-2 md:mb-0">
-              <CtaButton sub="Click here to reserve your seat at the early price.">Secure Your Spot Now →</CtaButton>
+              <CtaButton sub={`Click here to reserve your seat for just ${price}.`}>Secure Your Spot Now →</CtaButton>
             </div>
           </div>
         </div>
@@ -342,6 +367,39 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
             </div>
           )}
 
+          {/* BUNDLE */}
+          <div className="border-4 border-gray-900 bg-yellow-400 p-6 font-sans text-gray-900 shadow-[6px_6px_0_0_rgba(0,0,0,0.9)] md:p-8">
+            <p className="text-sm font-black tracking-widest text-red-700 uppercase">🔥 Best value · Save ${bundleSaving}</p>
+            <h2 className="mt-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">Get All 3 Masterclasses for Just {bundlePrice}</h2>
+            <p className="mt-3 font-serif text-base sm:text-lg">
+              Agents, apps and automations are three different ways to get paid with AI. Learn all three and you can offer businesses the full
+              package, for less than the price of three separate tickets.
+            </p>
+            <ul className="mt-5 space-y-2">
+              {masteryPrograms.map((m) => (
+                <li key={m.route} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-2 border-gray-900/15 pb-2 last:border-0">
+                  <span className="font-black">
+                    ✓{" "}
+                    {m.route === p.route ? (
+                      m.title
+                    ) : (
+                      <Link href={m.path} className="underline">
+                        {m.title}
+                      </Link>
+                    )}
+                  </span>
+                  <span className="text-sm font-bold">{m.dates}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm font-bold">
+              Separately: <span className="line-through">${p.price * masteryPrograms.length}</span> · Bundle: {bundlePrice}
+            </p>
+            <a href={BUNDLE_HREF} className="dr-button mt-5 block rounded-md px-4 py-4 text-center text-lg font-black uppercase no-underline sm:text-xl">
+              Get the Bundle — {bundlePrice} →
+            </a>
+          </div>
+
           {/* REGISTRATION */}
           <div id="register" className="dashed-box solid-shadow my-16 scroll-mt-6 bg-yellow-50 p-6 md:p-10">
             <p className="mb-6 text-center font-sans text-sm font-black tracking-widest text-red-600 uppercase sm:text-base">
@@ -369,8 +427,8 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
               Lock In {price} Today.
             </h2>
             <p className="mb-8 text-center font-bold">
-              {p.name} is a live, 3-evening masterclass: <strong>{p.dates}</strong>. Right now your seat is just <strong>{price}</strong>
-              {p.compareAtPrice && <> instead of ${p.compareAtPrice}</>}.{" "}
+              {p.name} is a live, 3-evening masterclass: <strong>{p.dates}</strong>. Your seat is just <strong>{price}</strong>, or {bundlePrice} for
+              all three masterclasses.{" "}
               <span className="highlight-yellow">The only question is whether you&apos;re in the room when it happens, or hearing about it after.</span>
             </p>
 
@@ -380,17 +438,20 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
                 <span className="text-4xl font-black text-gray-900 sm:text-5xl">{price}</span>
                 {p.compareAtPrice && <span className="text-xl font-bold text-gray-400 line-through">${p.compareAtPrice}</span>}
               </p>
-              <p className="mb-6 text-sm font-bold tracking-wider text-green-700 uppercase">Live admission · 3 evenings · {p.replay}</p>
+              <p className="mb-1 text-sm font-bold tracking-wider text-green-700 uppercase">Live admission · 3 evenings · {p.replay}</p>
+              <p className="mb-6 text-sm font-bold text-gray-700">
+                Or all 3 masterclasses for <strong>{bundlePrice}</strong> (save ${bundleSaving})
+              </p>
               {countdown}
             </div>
 
             <div className="border-t-8 border-green-500 bg-gray-900 p-6 text-center font-sans text-white sm:p-8">
               <h3 className="mb-3 text-xl font-black tracking-widest text-yellow-400 uppercase">Ready to Register?</h3>
               <p className="mb-6 text-sm text-gray-300 sm:text-base">
-                Fill in your details below. I&apos;ll send payment details on WhatsApp, and your seat is confirmed once your {price} is received.
+                Choose your ticket and fill in your details. Your seat is confirmed as soon as your payment goes through.
               </p>
               <div className="rounded-lg bg-white p-5 text-gray-900 sm:p-6">
-                <MasteryRegistrationForm route={p.route} source={source} submitLabel={`Reserve My Seat — ${price} →`} />
+                <MasteryRegistrationForm route={p.route} source={source} tickets={tickets} defaultTicket={defaultTicket} />
               </div>
             </div>
           </div>
@@ -425,12 +486,12 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
             <h2 className="mb-4 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">
               Lock In Your Seat.
               <br />
-              <span className="text-red-600">Before the Early Price Ends.</span>
+              <span className="text-red-600">Before Registration Closes.</span>
             </h2>
             <p className="mb-8 font-bold">
-              {p.dates} · Live online · Just {price}
+              {p.dates} · Live online · Just {price} (or all 3 for {bundlePrice})
             </p>
-            <CtaButton sub="Takes one minute. Pay after Daniel confirms your details.">Secure Your Spot — {price} →</CtaButton>
+            <CtaButton sub="Takes one minute, then pay securely online.">Secure Your Spot — {price} →</CtaButton>
           </div>
         </div>
       </section>
@@ -484,7 +545,7 @@ export function MasterySalesPage({ program: p, source }: { program: MasteryProgr
         <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3">
           <p className="text-xs leading-tight sm:text-sm">
             <span className="block font-black text-yellow-400 uppercase">{p.name} · Live</span>
-            {p.dates} · <strong>{price}</strong>
+            <strong>{price}</strong> · all 3 for <strong>{bundlePrice}</strong>
           </p>
           <a href={REGISTER} className="dr-button shrink-0 rounded-md px-4 py-2.5 text-sm font-black uppercase no-underline sm:px-6 sm:text-base">
             Secure My Spot →

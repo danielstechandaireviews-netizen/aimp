@@ -1,4 +1,8 @@
 import { currentCohort } from "./bootcamps";
+import { testimonials as siteTestimonials } from "./testimonials";
+
+/** The site’s existing testimonials are from AI App Development students. */
+const appTestimonials = siteTestimonials.map((t) => ({ quote: t.quote, name: t.name, role: t.role, location: t.location }));
 
 /**
  * "Mastery" masterclasses: 3-evening live sales-letter pages.
@@ -24,9 +28,16 @@ export interface MasteryProgram {
   starts: string;
   schedule: string;
   startsAt: string;
+  /** USD price, shown on the page and charged on Selfany. */
   price: number;
   compareAtPrice: number | null;
+  /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
+  priceNGN: number | null;
+  /** Selfany checkout link for this masterclass. Leave "" to fall back to WhatsApp payment. */
+  selfanyUrl: string;
   replay: string;
+  /** Shown on this page only. Real, consented quotes. */
+  testimonials: MasteryTestimonial[];
   hero: { headline: string; highlight: string; sub: string };
   problem: { title: string; titleRed: string; intro: string; pains: { lead: string; body: string }[]; use: string; build: string; after: string };
   opportunity: { title: string; paragraphs: string[]; tasks: { task: string; tag: string }[]; closing: string };
@@ -40,7 +51,40 @@ export interface MasteryProgram {
   closingQuote: string;
 }
 
+export interface MasteryTestimonial {
+  quote: string;
+  name: string;
+  role: string;
+  location?: string;
+}
+
 export const priceLabel = (p: Pick<MasteryProgram, "price">) => `$${p.price} USD`;
+export const nairaLabel = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
+
+/**
+ * The 3-masterclass bundle, offered on every Mastery page.
+ * Registrations are stored under `id` with route "mastery-bundle".
+ */
+export const masteryBundle = {
+  route: "mastery-bundle" as const,
+  id: "mastery-bundle-2027-01",
+  name: "Mastery Bundle",
+  title: "All 3 Mastery Masterclasses",
+  dates: "January 16 – February 1, 2027",
+  price: 50,
+  /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
+  priceNGN: null as number | null,
+  /** Selfany checkout link for the bundle. Leave "" to fall back to WhatsApp payment. */
+  selfanyUrl: "",
+};
+export type MasteryTicketRoute = MasteryRoute | typeof masteryBundle.route;
+
+/**
+ * Where students land after paying (e.g. your course app's dashboard).
+ * Set NEXT_PUBLIC_STUDENT_DASHBOARD_URL; until then they see a confirmation page on this site.
+ * For Selfany, also set this URL as the product's post-purchase redirect in Selfany.
+ */
+export const studentDashboardUrl = process.env.NEXT_PUBLIC_STUDENT_DASHBOARD_URL?.trim() || "";
 
 /** FAQs every masterclass shares. */
 function commonFaqs(p: { replay: string; schedule: string; price: number }) {
@@ -63,7 +107,11 @@ function commonFaqs(p: { replay: string; schedule: string; price: number }) {
     },
     {
       question: "How do I pay and confirm my seat?",
-      answer: `Fill in the short registration form. I'll send payment details on WhatsApp, and your seat is confirmed once your $${p.price} USD is received. Joining links are sent before Day 1.`,
+      answer: `Fill in the short registration form, then pay securely: by card in US dollars, or in naira through Flutterwave where available. Your seat is confirmed as soon as payment goes through, and joining links are sent before Day 1.`,
+    },
+    {
+      question: "Can I join all three masterclasses?",
+      answer: `Yes. The Mastery Bundle gets you Agent Mastery, App Mastery and Automation Mastery for $${masteryBundle.price} USD instead of $${p.price * 3}. Choose "All 3 masterclasses" on the registration form.`,
     },
     {
       question: "Can I get a refund?",
@@ -97,9 +145,16 @@ const agent: MasteryProgram = {
   starts: "Starts Friday, January 16 · 7:00 PM WAT",
   schedule: agentSchedule,
   startsAt: "2027-01-16T19:00:00+01:00",
-  price: 49,
-  compareAtPrice: 99,
+  price: 20,
+  compareAtPrice: null,
   replay: "14-day replay access",
+  priceNGN: null,
+  selfanyUrl: "",
+  testimonials: [
+    { quote: "Dan, well done! Your course is good and explanatory.", name: "Joy", role: "AI Agents student", location: "Canada" },
+    { quote: "I thought I knew a few things until I took time to watch your course. I have picked up a lot from you. Well done, Daniel.", name: "Cecilia", role: "AI Agents student" },
+    { quote: "I would be happy to take your full AI course after seeing your Agent course.", name: "Lawson", role: "AI Agents student" },
+  ],
   hero: {
     headline: "Most People Use AI for Free.",
     highlight: "In 3 Evenings, I'll Show You How to Build AI Agents That Businesses Pay You For.",
@@ -184,7 +239,7 @@ const agent: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. Not even close. We build with visual, no-code tools and every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 49 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 20 }),
     { question: "Can I sell what I build to businesses?", answer: "Yes. That's the whole point. Day 3 covers packaging, pricing and finding your first client, so you leave with an offer, not just a demo." },
   ],
   closingQuote: "Using AI saves you time. Building AI pays you. I want you on the side that gets paid.",
@@ -201,9 +256,12 @@ const app: MasteryProgram = {
   starts: "Starts Friday, January 23 · 7:00 PM WAT",
   schedule: appSchedule,
   startsAt: "2027-01-23T19:00:00+01:00",
-  price: 49,
-  compareAtPrice: 99,
+  price: 20,
+  compareAtPrice: null,
   replay: "14-day replay access",
+  priceNGN: null,
+  selfanyUrl: "",
+  testimonials: appTestimonials,
   hero: {
     headline: "You Don't Need to Be a Developer Anymore.",
     highlight: "In 3 Evenings, I'll Show You How to Build Real AI Apps, and Get Paid to Build Them.",
@@ -288,7 +346,7 @@ const app: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. AI writes the code. You'll learn how to describe what you want, check the result and fix problems with AI's help. Some comfort with computers helps." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 49 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 20 }),
     { question: "Will my app really be online?", answer: "Yes. On Day 2 we put apps online with a real link, using free or low-cost hosting." },
   ],
   closingQuote: "An idea in your notes app pays you nothing. A live app with a price tag can. Let's build yours.",
@@ -305,9 +363,16 @@ const automation: MasteryProgram = {
   starts: "Starts Friday, January 30 · 7:00 PM WAT",
   schedule: automationSchedule,
   startsAt: "2027-01-30T19:00:00+01:00",
-  price: 49,
-  compareAtPrice: 99,
+  price: 20,
+  compareAtPrice: null,
   replay: "14-day replay access",
+  priceNGN: null,
+  selfanyUrl: "",
+  testimonials: [
+    { quote: "Daniel has a way of breaking these things down that makes them look very simple, direct and straight to the point.", name: "Ruth", role: "AI Automation student", location: "Canada" },
+    { quote: "I really enjoyed your class. You are a good teacher.", name: "Light", role: "AI Automation student", location: "Canada" },
+    { quote: "Thank you so much for yesterday’s session, it was a blast. I will update you about my daily progress.", name: "Nurat", role: "AI Automation student", location: "Canada" },
+  ],
   hero: {
     headline: "Businesses Waste Hours Every Day on Copy-and-Paste Work.",
     highlight: "In 3 Evenings, I'll Show You How to Automate It with AI, and Get Paid Every Month to Do It.",
@@ -392,7 +457,7 @@ const automation: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. We build with visual tools like n8n and Make, where you connect steps on a canvas. Every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 49 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 20 }),
     { question: "Which tools will we use?", answer: "Mainly n8n, with notes on Make and Zapier, plus Google Sheets, Gmail, WhatsApp and an AI model. We use free tiers wherever possible." },
   ],
   closingQuote: "Every business has work a machine should be doing. Learn to build that machine, and get paid every month to keep it running.",
@@ -408,6 +473,7 @@ export function getMasteryProgram(route: string) {
 export const registrationCohorts = [
   { id: currentCohort.id, title: currentCohort.title, path: currentCohort.path },
   ...masteryPrograms.map((p) => ({ id: p.id, title: `${p.title}, ${p.dates}`, path: p.path })),
+  { id: masteryBundle.id, title: `${masteryBundle.title} (bundle)`, path: masteryPrograms[0].path },
 ];
 
 export function getRegistrationCohort(id: string | string[] | undefined) {
@@ -416,5 +482,5 @@ export function getRegistrationCohort(id: string | string[] | undefined) {
 
 /** Display name for a stored registration route. */
 export function routeLabel(route: string, bootcampTrack?: string) {
-  return bootcampTrack ?? getMasteryProgram(route)?.name ?? route;
+  return bootcampTrack ?? getMasteryProgram(route)?.name ?? (route === masteryBundle.route ? masteryBundle.name : route);
 }

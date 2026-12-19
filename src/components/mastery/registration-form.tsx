@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { registerForMastery } from "@/lib/actions";
@@ -58,8 +58,48 @@ function Submit({ label }: { label: string }) {
   );
 }
 
-export function MasteryRegistrationForm({ route, source, submitLabel }: { route: string; source: string; submitLabel: string }) {
+export interface TicketOption {
+  label: string;
+  note: string;
+  usd: string;
+  /** Naira price label, when naira payment is available for this ticket. */
+  ngn: string | null;
+  /** Card (Selfany) checkout is set up for this ticket. */
+  card: boolean;
+}
+export type Ticket = "single" | "bundle";
+type PayWith = "card" | "naira" | "whatsapp";
+
+function methodsFor(t: TicketOption): PayWith[] {
+  const m: PayWith[] = [];
+  if (t.card) m.push("card");
+  if (t.ngn) m.push("naira");
+  return m.length ? m : ["whatsapp"];
+}
+
+const choiceClass = (active: boolean) =>
+  `flex cursor-pointer items-start gap-3 rounded-md border-2 p-3 text-left transition-colors ${active ? "border-amber-500 bg-amber-50" : "border-gray-300 bg-white hover:border-gray-400"}`;
+
+export function MasteryRegistrationForm({
+  route,
+  source,
+  tickets,
+  defaultTicket = "single",
+}: {
+  route: string;
+  source: string;
+  tickets: Record<Ticket, TicketOption>;
+  defaultTicket?: Ticket;
+}) {
   const [state, action] = useActionState(registerForMastery, initialFormState);
+  const initialTicket = (state.values?.ticket as Ticket) ?? defaultTicket;
+  const [ticket, setTicket] = useState<Ticket>(initialTicket in tickets ? initialTicket : "single");
+  const methods = methodsFor(tickets[ticket]);
+  const [chosen, setChosen] = useState<PayWith>((state.values?.payWith as PayWith) ?? methods[0]);
+  const payWith = methods.includes(chosen) ? chosen : methods[0];
+  const t = tickets[ticket];
+  const submitLabel =
+    payWith === "card" ? `Continue to payment — ${t.usd} →` : payWith === "naira" ? `Pay ${t.ngn} with Flutterwave →` : `Reserve My Seat — ${t.usd} →`;
 
   if (state.status === "success") {
     return (
@@ -93,6 +133,49 @@ export function MasteryRegistrationForm({ route, source, submitLabel }: { route:
       </div>
       <input type="hidden" name="route" value={route} />
       <input type="hidden" name="source" value={source} />
+      <input type="hidden" name="payWith" value={payWith} />
+
+      <fieldset className="space-y-2 text-left">
+        <legend className="mb-2 block text-sm font-bold text-gray-900">Choose your ticket</legend>
+        {(Object.keys(tickets) as Ticket[]).map((key) => (
+          <label key={key} className={choiceClass(ticket === key)}>
+            <input type="radio" name="ticket" value={key} checked={ticket === key} onChange={() => setTicket(key)} className="mt-1 accent-amber-600" />
+            <span className="flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-black text-gray-900">{tickets[key].label}</span>
+                <span className="font-black text-gray-900">
+                  {tickets[key].usd}
+                  {tickets[key].ngn && <span className="ml-1 text-sm font-semibold text-gray-500">/ {tickets[key].ngn}</span>}
+                </span>
+              </span>
+              <span className="mt-0.5 block text-xs text-gray-600">{tickets[key].note}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      {methods.length > 1 && (
+        <fieldset className="space-y-2 text-left">
+          <legend className="mb-2 block text-sm font-bold text-gray-900">How would you like to pay?</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className={choiceClass(payWith === "card")}>
+              <input type="radio" name="payWithChoice" checked={payWith === "card"} onChange={() => setChosen("card")} className="mt-1 accent-amber-600" />
+              <span>
+                <span className="block font-black text-gray-900">Card · {t.usd}</span>
+                <span className="block text-xs text-gray-600">Pay in US dollars</span>
+              </span>
+            </label>
+            <label className={choiceClass(payWith === "naira")}>
+              <input type="radio" name="payWithChoice" checked={payWith === "naira"} onChange={() => setChosen("naira")} className="mt-1 accent-amber-600" />
+              <span>
+                <span className="block font-black text-gray-900">Naira · {t.ngn}</span>
+                <span className="block text-xs text-gray-600">Card, bank transfer or USSD via Flutterwave</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      )}
+
       <Field name="name" label="Full name" state={state} required>
         {(p) => <input {...p} name="name" autoComplete="name" required className={inputClass} />}
       </Field>
@@ -128,6 +211,7 @@ export function MasteryRegistrationForm({ route, source, submitLabel }: { route:
         </p>
       )}
       <Submit label={submitLabel} />
+      {payWith !== "whatsapp" && <p className="text-center text-xs font-semibold text-gray-600">🔒 You&apos;ll be taken to a secure checkout page to pay.</p>}
       <p className="text-center text-xs text-gray-500">
         We only use your details to manage your registration. See our{" "}
         <Link href="/legal/privacy" className="underline">

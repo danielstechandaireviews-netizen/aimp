@@ -23,8 +23,8 @@ export async function GET(request: NextRequest) {
   const trackOf = (r: string) => routeLabel(r, bootcamp.courses.find((b) => b.route === r)?.track);
 
   const lines = [
-    ["Registered", "Name", "Route", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map(cell).join(","),
-    ...rows.map((r) => [r.created_at, r.full_name, trackOf(r.route), r.email, r.whatsapp, r.country, r.experience, r.goal, r.source].map(cell).join(",")),
+    ["Registered", "Name", "Route", "Payment", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map(cell).join(","),
+    ...rows.map((r) => [r.created_at, r.full_name, trackOf(r.route), r.payment_status === "paid" ? `Paid ${r.paid_currency} ${r.paid_amount}` : "", r.email, r.whatsapp, r.country, r.experience, r.goal, r.source].map(cell).join(",")),
   ];
 
   // The BOM makes Excel read names with accents correctly.

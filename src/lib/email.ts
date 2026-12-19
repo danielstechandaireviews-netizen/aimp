@@ -112,6 +112,25 @@ export async function sendRegistrationConfirmation(
   return send({ to, subject, html, text });
 }
 
+/** Tells a student their payment went through and where to go next. */
+export async function sendPaymentConfirmation(
+  to: string,
+  firstName: string,
+  details: { title: string; dates: string; amount: string; reference: string; nextUrl: string },
+) {
+  const html = `
+    <div style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#111;line-height:1.6">
+      <p>Hi ${escapeHtml(firstName)},</p>
+      <p>Your payment of <strong>${escapeHtml(details.amount)}</strong> for the <strong>${escapeHtml(details.title)}</strong> (${escapeHtml(details.dates)}) was successful. Your seat is confirmed.</p>
+      <p>Payment reference: ${escapeHtml(details.reference)}</p>
+      <p><a href="${escapeHtml(details.nextUrl)}" style="display:inline-block;background:#f59e0b;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Go to your dashboard</a></p>
+      <p>Joining links are sent before Day 1. See you there!</p>
+      <p>— Daniel, AIMoniPoint</p>
+    </div>`;
+  const text = `Hi ${firstName},\n\nYour payment of ${details.amount} for the ${details.title} (${details.dates}) was successful. Your seat is confirmed.\n\nPayment reference: ${details.reference}\nYour dashboard: ${details.nextUrl}\n\nJoining links are sent before Day 1.\n\n— Daniel, AIMoniPoint`;
+  return send({ to, subject: `Payment confirmed: ${details.title}`, html, text });
+}
+
 /** Sends the lead-magnet download link to the subscriber. */
 export async function sendLeadMagnet(to: string, firstName: string, title: string, url: string) {
   const html = `

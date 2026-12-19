@@ -47,6 +47,10 @@ export const registrationSchema = z.object({
 
 export const masteryRegistrationSchema = registrationSchema.extend({
   route: z.enum(masteryRoutes),
+  /** One masterclass, or the 3-masterclass bundle. */
+  ticket: z.enum(["single", "bundle"]).catch("single"),
+  /** card = Selfany (USD), naira = Flutterwave (NGN), whatsapp = pay manually. */
+  payWith: z.enum(["card", "naira", "whatsapp"]).catch("whatsapp"),
 });
 
 export const newsletterSchema = z.object({

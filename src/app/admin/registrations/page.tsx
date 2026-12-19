@@ -144,7 +144,7 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b text-xs tracking-wide text-muted-foreground uppercase">
             <tr>
-              {["Registered", "Name", "Route", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map((h) => (
+              {["Registered", "Name", "Route", "Payment", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map((h) => (
                 <th key={h} scope="col" className="px-4 py-3 font-semibold">
                   {h}
                 </th>
@@ -157,6 +157,15 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{when.format(new Date(r.created_at))}</td>
                 <td className="px-4 py-3 font-medium">{r.full_name}</td>
                 <td className="px-4 py-3 whitespace-nowrap">{routeLabel(r.route, bootcamp.courses.find((b) => b.route === r.route)?.track)}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {r.payment_status === "paid" ? (
+                    <span className="rounded bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+                      Paid {r.paid_currency} {r.paid_amount?.toLocaleString()}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <a href={`mailto:${r.email}`} className="text-brand-text hover:underline">
                     {r.email}
@@ -175,7 +184,7 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
+                <td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
                   No registrations yet.
                 </td>
               </tr>
