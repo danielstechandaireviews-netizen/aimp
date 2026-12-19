@@ -357,3 +357,96 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ── Mastery sales pages (/AgentMastery, /AppMastery, /AutomationMastery) ──
+   A classic light "sales letter" look, scoped to .mastery so the rest of the site is untouched. */
+@layer components {
+  .mastery {
+    font-family: var(--font-lora), Georgia, Cambria, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #1a1a1a;
+    background-color: #fcfcfc;
+    color-scheme: light;
+  }
+  @media (min-width: 768px) {
+    .mastery {
+      font-size: 20px;
+    }
+  }
+  .mastery h1,
+  .mastery h2,
+  .mastery h3,
+  .mastery h4,
+  .mastery .font-sans {
+    font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: normal;
+  }
+  .mastery ::selection {
+    background: #fde047;
+    color: #111827;
+  }
+  .mastery .dr-button {
+    color: #fff;
+    background: linear-gradient(to bottom, #f59e0b, #d97706);
+    border: 2px solid #92400e;
+    text-shadow: 1px 1px 2px rgb(0 0 0 / 0.3);
+    box-shadow: 0 8px 15px rgb(217 119 6 / 0.4), inset 0 2px 0 rgb(255 255 255 / 0.4);
+    transition: all 0.1s ease-in-out;
+  }
+  .mastery .dr-button:hover {
+    background: linear-gradient(to bottom, #fbbf24, #f59e0b);
+  }
+  .mastery .dr-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 5px rgb(217 119 6 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  }
+  .mastery .dashed-box {
+    border: 3px dashed #d1d5db;
+    background-color: #fff;
+  }
+  .mastery .solid-shadow {
+    box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.85);
+  }
+  @media (min-width: 768px) {
+    .mastery .solid-shadow {
+      box-shadow: 6px 6px 0 0 rgb(0 0 0 / 0.9);
+    }
+  }
+  .mastery .highlight-yellow {
+    background: linear-gradient(104deg, #ffff64 0%, #fffa96 100%);
+    padding: 2px 4px;
+    font-weight: 600;
+  }
+  .mastery .check-list > li,
+  .mastery .x-list > li {
+    position: relative;
+    padding-left: 1.75em;
+    margin-bottom: 0.6em;
+  }
+  .mastery .check-list > li::before,
+  .mastery .x-list > li::before {
+    position: absolute;
+    left: 0;
+    font-weight: 900;
+  }
+  .mastery .check-list > li::before {
+    content: "✓";
+    color: #16a34a;
+  }
+  .mastery .x-list > li::before {
+    content: "✗";
+    color: #dc2626;
+  }
+  .mastery details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .mastery details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mastery details[open] .faq-sign {
+    transform: rotate(45deg);
+  }
+}

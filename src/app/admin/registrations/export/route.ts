@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { agentMastery, getRegistrationCohort } from "@/content/agent-mastery";
+import { getRegistrationCohort, routeLabel } from "@/content/mastery";
 import { bootcamp } from "@/content/bootcamps";
 import { isAdmin } from "@/lib/admin-auth";
 import { listRegistrations } from "@/lib/registrations";
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const route = bootcamp.courses.find((b) => b.route === request.nextUrl.searchParams.get("route"));
   const rows = route ? result.rows.filter((r) => r.route === route.route) : result.rows;
-  const trackOf = (r: string) => bootcamp.courses.find((b) => b.route === r)?.track ?? (r === agentMastery.route ? agentMastery.name : r);
+  const trackOf = (r: string) => routeLabel(r, bootcamp.courses.find((b) => b.route === r)?.track);
 
   const lines = [
     ["Registered", "Name", "Route", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map(cell).join(","),

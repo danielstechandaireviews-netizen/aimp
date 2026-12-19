@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { agentMastery } from "@/content/agent-mastery";
+import { masteryRoutes } from "@/content/mastery";
 import { bootcampRoutes } from "@/content/bootcamps";
 
 const name = z.string().trim().min(2, "Please enter your name").max(100);
@@ -45,8 +45,8 @@ export const registrationSchema = z.object({
   source: z.string().regex(/^[\w-]{1,40}$/).catch(""),
 });
 
-export const agentMasteryRegistrationSchema = registrationSchema.extend({
-  route: z.literal(agentMastery.route),
+export const masteryRegistrationSchema = registrationSchema.extend({
+  route: z.enum(masteryRoutes),
 });
 
 export const newsletterSchema = z.object({

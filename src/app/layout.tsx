@@ -8,8 +8,13 @@ import { Header } from "@/components/layout/header";
 import { Providers } from "@/components/layout/providers";
 import { ChatAssistant } from "@/components/layout/chat-assistant";
 import { JsonLd } from "@/components/shared/json-ld";
+import { HideOnPaths } from "@/components/mastery/hide-on-paths";
+import { masteryPrograms } from "@/content/mastery";
 import { ogImageUrl, organizationJsonLd, personJsonLd } from "@/lib/seo";
 import "./globals.css";
+
+/** Standalone sales pages render without the site header, footer and chat widget. */
+const salesPagePaths = masteryPrograms.map((p) => p.path);
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const bricolage = Bricolage_Grotesque({
@@ -67,12 +72,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${inter.variable} ${bricolage.variable} dark`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
         <Providers>
-          <Header />
+          <HideOnPaths paths={salesPagePaths}>
+            <Header />
+          </HideOnPaths>
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
-          <Footer />
-          <ChatAssistant />
+          <HideOnPaths paths={salesPagePaths}>
+            <Footer />
+            <ChatAssistant />
+          </HideOnPaths>
           <CookieBanner />
           <Analytics />
         </Providers>

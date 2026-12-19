@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertCircle, Download } from "lucide-react";
-import { agentMastery, getRegistrationCohort, registrationCohorts } from "@/content/agent-mastery";
+import { getRegistrationCohort, registrationCohorts, routeLabel } from "@/content/mastery";
 import { bootcamp, currentCohort, registrationPath } from "@/content/bootcamps";
 import { AdminLoginForm } from "@/components/forms/admin-login-form";
 import { Button } from "@/components/ui/button";
@@ -105,8 +105,8 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
           <p className="text-sm text-muted-foreground">{isBootcamp ? "All routes" : "Registrations"}</p>
           <p className="mt-1 font-display text-4xl font-bold">{all.length}</p>
           {!isBootcamp && (
-            <a href={agentMastery.path} className="mt-2 block truncate text-xs text-brand-text hover:underline">
-              {absoluteUrl(agentMastery.path).replace(/^https?:\/\//, "")}
+            <a href={cohort.path} className="mt-2 block truncate text-xs text-brand-text hover:underline">
+              {absoluteUrl(cohort.path).replace(/^https?:\/\//, "")}
             </a>
           )}
         </div>
@@ -156,7 +156,7 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
               <tr key={r.id} className="border-b align-top last:border-0">
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{when.format(new Date(r.created_at))}</td>
                 <td className="px-4 py-3 font-medium">{r.full_name}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{bootcamp.courses.find((b) => b.route === r.route)?.track ?? (r.route === agentMastery.route ? agentMastery.name : r.route)}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{routeLabel(r.route, bootcamp.courses.find((b) => b.route === r.route)?.track)}</td>
                 <td className="px-4 py-3">
                   <a href={`mailto:${r.email}`} className="text-brand-text hover:underline">
                     {r.email}

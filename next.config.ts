@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
     "/flyer": ["./src/assets/fonts/**/*", "./public/images/daniel-makonor.jpg"],
   },
   async redirects() {
-    return [{ source: "/agent-mastery", destination: "/AgentMastery", permanent: true }];
+    return [
+      { source: "/agent-mastery", destination: "/AgentMastery", permanent: true },
+      { source: "/app-mastery", destination: "/AppMastery", permanent: true },
+      { source: "/automation-mastery", destination: "/AutomationMastery", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

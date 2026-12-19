@@ -2,17 +2,15 @@
 
 import { useActionState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { registerForAgentMastery, registerForCohort } from "@/lib/actions";
+import { registerForCohort } from "@/lib/actions";
 import { initialFormState } from "@/lib/form-state";
 import { Button } from "@/components/ui/button";
 import { FormMessage, Honeypot, PrivacyNote, SelectField, SubmitButton, TextAreaField, TextField } from "./form-fields";
 
 const experienceLevels = ["Complete beginner", "I've used AI tools like ChatGPT", "I can code a little", "Experienced developer"];
 
-const actions = { bootcamp: registerForCohort, "agent-mastery": registerForAgentMastery };
-
-export function RegistrationForm({ route, source, program = "bootcamp" }: { route: string; source: string; program?: keyof typeof actions }) {
-  const [state, action] = useActionState(actions[program], initialFormState);
+export function RegistrationForm({ route, source }: { route: string; source: string }) {
+  const [state, action] = useActionState(registerForCohort, initialFormState);
   const f = "registration";
 
   if (state.status === "success") {

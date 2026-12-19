@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { agentMastery } from "@/content/agent-mastery";
+import { masteryPrograms } from "@/content/mastery";
 import { areas } from "@/content/areas";
 import { bootcampRoutes, currentCohort, registrationPath } from "@/content/bootcamps";
 import { courses } from "@/content/courses";
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1, "weekly"),
     page(currentCohort.path, 0.9, "weekly"),
-    page(agentMastery.path, 0.9, "weekly"),
+    ...masteryPrograms.map((p) => page(p.path, 0.9, "weekly")),
     ...bootcampRoutes.map((r) => page(registrationPath(r), 0.8, "weekly")),
     page("/courses", 0.9, "weekly"),
     page("/ai-areas", 0.8),
