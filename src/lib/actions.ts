@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { agentMastery, agentMasteryPrice } from "@/content/agent-mastery";
 import { bootcamp, currentCohort, getBootcampRoute } from "@/content/bootcamps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { sendLeadMagnet, sendNotification, sendRegistrationConfirmation } from "@/lib/email";
@@ -8,6 +9,7 @@ import { subscribe } from "@/lib/newsletter";
 import { HONEYPOT_FIELD, type FormState } from "@/lib/form-state";
 import { addRegistration } from "@/lib/registrations";
 import {
+  agentMasteryRegistrationSchema,
   contactSchema,
   leadMagnetSchema,
   newsletterSchema,
@@ -175,6 +177,67 @@ export async function registerForCohort(_prev: FormState, formData: FormData): P
   return {
     status: "success",
     message: `You're registered for ${bootcampRoute.track}, ${firstName}! Daniel will message you on WhatsApp with payment details for your $${bootcamp.price.USD} USD seat.`,
+    data: { whatsappUrl: chat },
+  };
+}
+
+export async function registerForAgentMastery(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isSpam(formData)) return { status: "success", message: "You're registered." };
+  const result = validate(agentMasteryRegistrationSchema, formData);
+  if ("error" in result) return result.error!;
+  const d = result.data;
+  const firstName = d.name.split(" ")[0];
+  const chat = whatsappUrl(`Hi Daniel, I just registered for the ${agentMastery.title} (${agentMastery.dates}). My name is ${d.name}.`);
+
+  const saved = await addRegistration({
+    cohort: agentMastery.id,
+    route: agentMastery.route,
+    full_name: d.name,
+    email: d.email,
+    whatsapp: d.whatsapp,
+    country: d.country,
+    experience: d.experience,
+    goal: d.goal || null,
+    source: d.source || null,
+  });
+
+  if (saved.ok && saved.duplicate) {
+    return {
+      status: "success",
+      message: `${firstName}, you're already registered for ${agentMastery.name}. Daniel will be in touch on WhatsApp.`,
+      data: { whatsappUrl: chat },
+    };
+  }
+
+  const notified = await sendNotification(
+    `New ${agentMastery.name} registration`,
+    {
+      Program: `${agentMastery.title}, ${agentMastery.dates}`,
+      Name: d.name,
+      Email: d.email,
+      WhatsApp: d.whatsapp,
+      Country: d.country,
+      Experience: d.experience,
+      Goal: d.goal,
+      Source: d.source,
+    },
+    d.email,
+  );
+  if (!saved.ok && !notified.ok) return { status: "error", message: GENERIC_ERROR, values: result.values };
+
+  const confirmed = await sendRegistrationConfirmation(d.email, firstName, {
+    track: agentMastery.name,
+    cohort: agentMastery.title,
+    program: agentMastery.title,
+    dates: agentMastery.dates,
+    price: agentMasteryPrice,
+    whatsappUrl: chat,
+  });
+  if (!confirmed.ok) console.error("[agent-mastery] confirmation email failed:", confirmed.error);
+
+  return {
+    status: "success",
+    message: `You're registered for ${agentMastery.name}, ${firstName}! Daniel will message you on WhatsApp with payment details for your ${agentMasteryPrice} seat.`,
     data: { whatsappUrl: chat },
   };
 }

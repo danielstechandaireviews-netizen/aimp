@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { agentMastery } from "@/content/agent-mastery";
 import type { BootcampRoute } from "@/content/bootcamps";
 import { env } from "@/lib/email";
 
@@ -16,7 +17,7 @@ export interface Registration {
   id: string;
   created_at: string;
   cohort: string;
-  route: BootcampRoute;
+  route: BootcampRoute | typeof agentMastery.route;
   full_name: string;
   email: string;
   whatsapp: string;

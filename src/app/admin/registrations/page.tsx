@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertCircle, Download } from "lucide-react";
+import { agentMastery, getRegistrationCohort, registrationCohorts } from "@/content/agent-mastery";
 import { bootcamp, currentCohort, registrationPath } from "@/content/bootcamps";
 import { AdminLoginForm } from "@/components/forms/admin-login-form";
 import { Button } from "@/components/ui/button";
@@ -34,9 +35,18 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
     );
   }
 
-  const { route } = await searchParams;
-  const selected = bootcamp.courses.find((b) => b.route === route);
-  const result = await listRegistrations(currentCohort.id);
+  const params = await searchParams;
+  const cohort = getRegistrationCohort(params.cohort);
+  const isBootcamp = cohort.id === currentCohort.id;
+  const routes = isBootcamp ? bootcamp.courses : [];
+  const selected = routes.find((b) => b.route === params.route);
+  const withCohort = (query: string) => {
+    const q = new URLSearchParams(query);
+    if (!isBootcamp) q.set("cohort", cohort.id);
+    const s = q.toString();
+    return s ? `?${s}` : "";
+  };
+  const result = await listRegistrations(cohort.id);
   const all = result.ok ? result.rows : [];
   const rows = selected ? all.filter((r) => r.route === selected.route) : all;
   const countFor = (r: string) => all.filter((x) => x.route === r).length;
@@ -56,12 +66,12 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
     <section className="container-page pt-28 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-widest text-brand-text uppercase">{currentCohort.title}</p>
+          <p className="text-xs font-semibold tracking-widest text-brand-text uppercase">{cohort.title}</p>
           <h1 className="mt-1 text-3xl font-bold">Student registrations</h1>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline">
-            <a href={`/admin/registrations/export${selected ? `?route=${selected.route}` : ""}`}>
+            <a href={`/admin/registrations/export${withCohort(selected ? `route=${selected.route}` : "")}`}>
               <Download aria-hidden /> Download CSV
             </a>
           </Button>
@@ -72,6 +82,14 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
           </form>
         </div>
       </div>
+
+      <nav aria-label="Choose a cohort" className="mt-6 flex flex-wrap gap-2">
+        {registrationCohorts.map((c, i) => (
+          <Link key={c.id} href={i === 0 ? "/admin/registrations" : `/admin/registrations?cohort=${c.id}`} className={pill(c.id === cohort.id)}>
+            {c.title}
+          </Link>
+        ))}
+      </nav>
 
       {(!result.ok || storeMode() === "local") && (
         <p className="mt-6 flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
@@ -84,10 +102,15 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">All routes</p>
+          <p className="text-sm text-muted-foreground">{isBootcamp ? "All routes" : "Registrations"}</p>
           <p className="mt-1 font-display text-4xl font-bold">{all.length}</p>
+          {!isBootcamp && (
+            <a href={agentMastery.path} className="mt-2 block truncate text-xs text-brand-text hover:underline">
+              {absoluteUrl(agentMastery.path).replace(/^https?:\/\//, "")}
+            </a>
+          )}
         </div>
-        {bootcamp.courses.map((b) => (
+        {routes.map((b) => (
           <div key={b.route} className="rounded-2xl border bg-card p-5">
             <p className="text-sm text-muted-foreground">{b.track}</p>
             <p className="mt-1 font-display text-4xl font-bold">{countFor(b.route)}</p>
@@ -104,16 +127,18 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
         </p>
       )}
 
-      <nav aria-label="Filter by route" className="mt-8 flex flex-wrap gap-2">
-        <Link href="/admin/registrations" className={pill(!selected)}>
-          All ({all.length})
-        </Link>
-        {bootcamp.courses.map((b) => (
-          <Link key={b.route} href={`/admin/registrations?route=${b.route}`} className={pill(selected?.route === b.route)}>
-            {b.track} ({countFor(b.route)})
+      {isBootcamp && (
+        <nav aria-label="Filter by route" className="mt-8 flex flex-wrap gap-2">
+          <Link href="/admin/registrations" className={pill(!selected)}>
+            All ({all.length})
           </Link>
-        ))}
-      </nav>
+          {routes.map((b) => (
+            <Link key={b.route} href={`/admin/registrations?route=${b.route}`} className={pill(selected?.route === b.route)}>
+              {b.track} ({countFor(b.route)})
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <div className="mt-6 overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[900px] text-left text-sm">
@@ -131,7 +156,7 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
               <tr key={r.id} className="border-b align-top last:border-0">
                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{when.format(new Date(r.created_at))}</td>
                 <td className="px-4 py-3 font-medium">{r.full_name}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{bootcamp.courses.find((b) => b.route === r.route)?.track ?? r.route}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{bootcamp.courses.find((b) => b.route === r.route)?.track ?? (r.route === agentMastery.route ? agentMastery.name : r.route)}</td>
                 <td className="px-4 py-3">
                   <a href={`mailto:${r.email}`} className="text-brand-text hover:underline">
                     {r.email}

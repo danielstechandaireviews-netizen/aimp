@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
     "/flyer/**": ["./src/assets/fonts/**/*", "./public/images/daniel-makonor.jpg"],
     "/flyer": ["./src/assets/fonts/**/*", "./public/images/daniel-makonor.jpg"],
   },
+  async redirects() {
+    return [{ source: "/agent-mastery", destination: "/AgentMastery", permanent: true }];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

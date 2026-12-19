@@ -8,11 +8,10 @@ const subscribe = (tick: () => void) => {
   return () => clearInterval(id);
 };
 const secondsNow = () => Math.floor(Date.now() / 1000);
-const startSeconds = Math.floor(new Date(currentCohort.startsAt).getTime() / 1000);
-
-/** Live countdown to the cohort start. Ticks only in the browser so static HTML never goes stale. */
-export function Countdown() {
+/** Live countdown to `to` (ISO date; defaults to the current cohort's start). Ticks only in the browser so static HTML never goes stale. */
+export function Countdown({ to = currentCohort.startsAt, label = "Time until the cohort starts" }: { to?: string; label?: string }) {
   const now = useSyncExternalStore(subscribe, secondsNow, () => 0);
+  const startSeconds = Math.floor(new Date(to).getTime() / 1000);
   if (now >= startSeconds) return null;
 
   const left = startSeconds - now;
@@ -24,7 +23,7 @@ export function Countdown() {
   ];
 
   return (
-    <div role="timer" aria-label="Time until the cohort starts" className="flex gap-3">
+    <div role="timer" aria-label={label} className="flex gap-3">
       {units.map((u) => (
         <div key={u.label} className="w-18 rounded-2xl border bg-card py-3 text-center sm:w-20">
           <p className="font-display text-3xl font-bold tabular-nums">{now === 0 ? "--" : String(u.value).padStart(2, "0")}</p>

@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
-import { bootcamp, currentCohort } from "@/content/bootcamps";
+import { agentMastery, getRegistrationCohort } from "@/content/agent-mastery";
+import { bootcamp } from "@/content/bootcamps";
 import { isAdmin } from "@/lib/admin-auth";
 import { listRegistrations } from "@/lib/registrations";
 
@@ -13,12 +14,13 @@ function cell(value: string | null) {
 export async function GET(request: NextRequest) {
   if (!(await isAdmin())) return new Response("Not authorised", { status: 401 });
 
-  const result = await listRegistrations(currentCohort.id);
+  const cohort = getRegistrationCohort(request.nextUrl.searchParams.get("cohort") ?? undefined);
+  const result = await listRegistrations(cohort.id);
   if (!result.ok) return new Response(result.error, { status: 502 });
 
   const route = bootcamp.courses.find((b) => b.route === request.nextUrl.searchParams.get("route"));
   const rows = route ? result.rows.filter((r) => r.route === route.route) : result.rows;
-  const trackOf = (r: string) => bootcamp.courses.find((b) => b.route === r)?.track ?? r;
+  const trackOf = (r: string) => bootcamp.courses.find((b) => b.route === r)?.track ?? (r === agentMastery.route ? agentMastery.name : r);
 
   const lines = [
     ["Registered", "Name", "Route", "Email", "WhatsApp", "Country", "Experience", "Goal", "Source"].map(cell).join(","),
@@ -29,7 +31,7 @@ export async function GET(request: NextRequest) {
   return new Response(`﻿${lines.join("\r\n")}`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="registrations-${currentCohort.id}${route ? `-${route.route}` : ""}.csv"`,
+      "Content-Disposition": `attachment; filename="registrations-${cohort.id}${route ? `-${route.route}` : ""}.csv"`,
       "Cache-Control": "no-store",
     },
   });

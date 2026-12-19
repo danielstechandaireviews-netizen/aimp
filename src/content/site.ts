@@ -88,6 +88,7 @@ export const mainNav = [
 export const footerNav = {
   Learn: [
     { label: "All courses", href: "/courses" },
+    { label: "Agent Mastery masterclass", href: "/AgentMastery" },
     { label: "AI skill tracks", href: "/ai-areas" },
     { label: "Income streams", href: "/income-streams" },
     { label: "Free AI Career Roadmap", href: "/free-resources" },
