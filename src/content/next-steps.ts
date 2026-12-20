@@ -9,6 +9,8 @@ export interface NextStepOffer {
   name: string;
   /** USD price, or null when the price is negotiated. */
   price: number | null;
+  /** Shown after the price, e.g. "per route". */
+  priceUnit?: string;
   priceNote: string;
   routes: string;
   body: string;
@@ -35,9 +37,10 @@ export const nextStepOffers: NextStepOffer[] = [
     emoji: "🎓",
     name: "Deep Dive Courses",
     price: 100,
+    priceUnit: "per route",
     priceNote: "self-paced",
     routes: allRoutes,
-    body: "Go much further than the masterclass, at your own pace. Full video courses with hands-on portfolio projects, lessons on selling your skills, and a certificate of completion.",
+    body: "Go much further than the masterclass, at your own pace, in the route you choose. Full video courses with hands-on portfolio projects, lessons on selling your skills, and a certificate of completion.",
     cta: "Browse the courses",
     href: "/courses",
   },
@@ -65,4 +68,4 @@ export const nextStepOffers: NextStepOffer[] = [
   },
 ];
 
-export const offerPriceLabel = (o: NextStepOffer) => (o.price === null ? "Negotiable" : `$${o.price} USD`);
+export const offerPriceLabel = (o: NextStepOffer) => (o.price === null ? "Negotiable" : `$${o.price} USD${o.priceUnit ? ` ${o.priceUnit}` : ""}`);

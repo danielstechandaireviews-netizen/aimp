@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getMasteryProgram, masteryBundle, studentDashboardUrl } from "@/content/mastery";
-import { nextStepOffers, offerPriceLabel } from "@/content/next-steps";
+import { nextStepOffers } from "@/content/next-steps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { lora, montserrat } from "@/components/mastery/fonts";
 import { LocalPrice } from "@/components/mastery/local-price";
@@ -96,7 +96,8 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
               <h3 className="mt-2 text-xl font-black text-gray-900">{o.name}</h3>
               <p className="mt-1 text-xs font-bold tracking-wider text-red-600 uppercase">All 3 routes · {o.priceNote}</p>
               <p className="mt-3 text-2xl font-black text-gray-900">
-                {offerPriceLabel(o)}
+                {o.price === null ? "Negotiable" : `$${o.price} USD`}
+                {o.priceUnit && <span className="ml-1 text-base font-bold text-gray-600">{o.priceUnit}</span>}
                 {o.price !== null && <LocalPrice usd={o.price} className="ml-1 text-sm font-semibold text-gray-500" />}
               </p>
               <p className="mt-3 flex-1 font-serif text-base text-gray-700">{o.body}</p>
