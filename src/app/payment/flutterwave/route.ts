@@ -34,7 +34,8 @@ export async function GET(request: NextRequest) {
   const marked = await markRegistrationPaid({ cohort: ticket.id, route: ticket.route, email: p.email }, { ref: p.transactionId, amount: p.amount, currency: p.currency });
   if (!marked.ok) console.error("[flutterwave] could not mark registration paid:", marked.error);
 
-  const nextUrl = studentDashboardUrl || absoluteUrl(`/payment/status?result=success&for=${ticket.route}`);
+  const thankYouUrl = absoluteUrl(`/thank-you?for=${ticket.route}`);
+  const nextUrl = studentDashboardUrl || thankYouUrl;
   const amount = nairaLabel(p.amount);
   await Promise.all([
     sendNotification(`Payment received: ${ticket.name} (${amount})`, {
@@ -52,8 +53,10 @@ export async function GET(request: NextRequest) {
       amount,
       reference: p.transactionId,
       nextUrl,
+      thankYouUrl,
     }),
   ]);
 
-  return NextResponse.redirect(nextUrl);
+  // The thank-you page links on to the dashboard and offers the next AIMoniPoint products.
+  return NextResponse.redirect(thankYouUrl);
 }

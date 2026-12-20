@@ -1,5 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
+import { allRoutes, nextStepOffers, offerPriceLabel } from "@/content/next-steps";
+import { absoluteUrl } from "@/lib/utils";
 
 /**
  * Email delivery via Resend. Configure with:
@@ -116,19 +118,30 @@ export async function sendRegistrationConfirmation(
 export async function sendPaymentConfirmation(
   to: string,
   firstName: string,
-  details: { title: string; dates: string; amount: string; reference: string; nextUrl: string },
+  details: { title: string; dates: string; amount: string; reference: string; nextUrl: string; thankYouUrl: string },
 ) {
+  const offersHtml = nextStepOffers
+    .map(
+      (o) =>
+        `<li style="margin-bottom:10px"><strong>${escapeHtml(o.name)}</strong> (${escapeHtml(offerPriceLabel(o))}, ${escapeHtml(o.priceNote)}): ${escapeHtml(o.body)} <a href="${escapeHtml(absoluteUrl(o.href))}">${escapeHtml(o.cta)}</a></li>`,
+    )
+    .join("");
+  const offersText = nextStepOffers.map((o) => `- ${o.name} (${offerPriceLabel(o)}, ${o.priceNote}): ${absoluteUrl(o.href)}`).join("\n");
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#111;line-height:1.6">
       <p>Hi ${escapeHtml(firstName)},</p>
-      <p>Your payment of <strong>${escapeHtml(details.amount)}</strong> for the <strong>${escapeHtml(details.title)}</strong> (${escapeHtml(details.dates)}) was successful. Your seat is confirmed.</p>
+      <p><strong>Thank you!</strong> Your payment of <strong>${escapeHtml(details.amount)}</strong> for the <strong>${escapeHtml(details.title)}</strong> (${escapeHtml(details.dates)}) was successful. Your seat is confirmed, and I'm genuinely excited to have you in the room.</p>
       <p>Payment reference: ${escapeHtml(details.reference)}</p>
       <p><a href="${escapeHtml(details.nextUrl)}" style="display:inline-block;background:#f59e0b;color:#111;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Go to your dashboard</a></p>
       <p>Joining links are sent before Day 1. See you there!</p>
+      <h3 style="margin-top:28px">Ready to go further?</h3>
+      <p>When you're ready to go deeper, every option below is available for ${escapeHtml(allRoutes)}:</p>
+      <ul style="padding-left:18px">${offersHtml}</ul>
+      <p>Not sure which is right for you? Just reply to this email, or see all the options here: <a href="${escapeHtml(details.thankYouUrl)}">${escapeHtml(details.thankYouUrl)}</a></p>
       <p>— Daniel, AIMoniPoint</p>
     </div>`;
-  const text = `Hi ${firstName},\n\nYour payment of ${details.amount} for the ${details.title} (${details.dates}) was successful. Your seat is confirmed.\n\nPayment reference: ${details.reference}\nYour dashboard: ${details.nextUrl}\n\nJoining links are sent before Day 1.\n\n— Daniel, AIMoniPoint`;
-  return send({ to, subject: `Payment confirmed: ${details.title}`, html, text });
+  const text = `Hi ${firstName},\n\nThank you! Your payment of ${details.amount} for the ${details.title} (${details.dates}) was successful. Your seat is confirmed.\n\nPayment reference: ${details.reference}\nYour dashboard: ${details.nextUrl}\n\nJoining links are sent before Day 1.\n\nReady to go further? Every option below is available for ${allRoutes}:\n${offersText}\n\nNot sure which is right for you? Just reply to this email.\n\n— Daniel, AIMoniPoint`;
+  return send({ to, subject: `Thank you! Payment confirmed: ${details.title}`, html, text, replyTo: OWNER_INBOX });
 }
 
 /** Sends the lead-magnet download link to the subscriber. */

@@ -71,9 +71,9 @@ export const masteryBundle = {
   name: "Mastery Bundle",
   title: "All 3 Mastery Masterclasses",
   dates: "January 16 – February 1, 2027",
-  price: 50,
+  price: 35,
   /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
-  priceNGN: null as number | null,
+  priceNGN: 48000 as number | null,
   /** Selfany checkout link for the bundle. Leave "" to fall back to WhatsApp payment. */
   selfanyUrl: "",
 };
@@ -82,12 +82,14 @@ export type MasteryTicketRoute = MasteryRoute | typeof masteryBundle.route;
 /**
  * Where students land after paying (e.g. your course app's dashboard).
  * Set NEXT_PUBLIC_STUDENT_DASHBOARD_URL; until then they see a confirmation page on this site.
- * For Selfany, also set this URL as the product's post-purchase redirect in Selfany.
+ * In Selfany, set each product's post-purchase redirect to https://aimonipoint.com/thank-you?for=<route>
+ * (agent-mastery, app-mastery, automation-mastery or mastery-bundle): it thanks the student, links to this
+ * dashboard and offers the next AIMoniPoint products.
  */
 export const studentDashboardUrl = process.env.NEXT_PUBLIC_STUDENT_DASHBOARD_URL?.trim() || "";
 
 /** FAQs every masterclass shares. */
-function commonFaqs(p: { replay: string; schedule: string; price: number }) {
+function commonFaqs(p: { replay: string; schedule: string; price: number; priceNGN: number }) {
   return [
     {
       question: "Is it live or pre-recorded?",
@@ -107,7 +109,7 @@ function commonFaqs(p: { replay: string; schedule: string; price: number }) {
     },
     {
       question: "How do I pay and confirm my seat?",
-      answer: `Fill in the short registration form, then pay securely: by card in US dollars, or in naira through Flutterwave where available. Your seat is confirmed as soon as payment goes through, and joining links are sent before Day 1.`,
+      answer: `Fill in the short registration form, then pay securely online: $${p.price} USD (${nairaLabel(p.priceNGN)}) for one masterclass, or $${masteryBundle.price} USD (${nairaLabel(masteryBundle.priceNGN ?? 0)}) for all three. Pay by card in US dollars and your bank converts it to your own currency, or pay in naira through Flutterwave where available. The local-currency amounts on this page are estimates to help you plan. Your seat is confirmed as soon as payment goes through, and joining links are sent before Day 1.`,
     },
     {
       question: "Can I join all three masterclasses?",
@@ -145,10 +147,10 @@ const agent: MasteryProgram = {
   starts: "Starts Friday, January 16 · 7:00 PM WAT",
   schedule: agentSchedule,
   startsAt: "2027-01-16T19:00:00+01:00",
-  price: 20,
+  price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: null,
+  priceNGN: 20000,
   selfanyUrl: "",
   testimonials: [
     { quote: "Dan, well done! Your course is good and explanatory.", name: "Joy", role: "AI Agents student", location: "Canada" },
@@ -239,7 +241,7 @@ const agent: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. Not even close. We build with visual, no-code tools and every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 20 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 15, priceNGN: 20000 }),
     { question: "Can I sell what I build to businesses?", answer: "Yes. That's the whole point. Day 3 covers packaging, pricing and finding your first client, so you leave with an offer, not just a demo." },
   ],
   closingQuote: "Using AI saves you time. Building AI pays you. I want you on the side that gets paid.",
@@ -256,10 +258,10 @@ const app: MasteryProgram = {
   starts: "Starts Friday, January 23 · 7:00 PM WAT",
   schedule: appSchedule,
   startsAt: "2027-01-23T19:00:00+01:00",
-  price: 20,
+  price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: null,
+  priceNGN: 20000,
   selfanyUrl: "",
   testimonials: appTestimonials,
   hero: {
@@ -346,7 +348,7 @@ const app: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. AI writes the code. You'll learn how to describe what you want, check the result and fix problems with AI's help. Some comfort with computers helps." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 20 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 15, priceNGN: 20000 }),
     { question: "Will my app really be online?", answer: "Yes. On Day 2 we put apps online with a real link, using free or low-cost hosting." },
   ],
   closingQuote: "An idea in your notes app pays you nothing. A live app with a price tag can. Let's build yours.",
@@ -363,10 +365,10 @@ const automation: MasteryProgram = {
   starts: "Starts Friday, January 30 · 7:00 PM WAT",
   schedule: automationSchedule,
   startsAt: "2027-01-30T19:00:00+01:00",
-  price: 20,
+  price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: null,
+  priceNGN: 20000,
   selfanyUrl: "",
   testimonials: [
     { quote: "Daniel has a way of breaking these things down that makes them look very simple, direct and straight to the point.", name: "Ruth", role: "AI Automation student", location: "Canada" },
@@ -457,7 +459,7 @@ const automation: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. We build with visual tools like n8n and Make, where you connect steps on a canvas. Every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 20 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 15, priceNGN: 20000 }),
     { question: "Which tools will we use?", answer: "Mainly n8n, with notes on Make and Zapier, plus Google Sheets, Gmail, WhatsApp and an AI model. We use free tiers wherever possible." },
   ],
   closingQuote: "Every business has work a machine should be doing. Learn to build that machine, and get paid every month to keep it running.",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getMasteryProgram, masteryBundle, studentDashboardUrl } from "@/content/mastery";
 import { whatsappUrl } from "@/content/site";
 import { lora, montserrat } from "@/components/mastery/fonts";
@@ -33,6 +34,8 @@ export default async function PaymentStatusPage({ searchParams }: PageProps<"/pa
   const result = results[q.result as keyof typeof results] ?? results.failed;
   const isSuccess = result === results.success;
   const forRoute = typeof q.for === "string" ? q.for : "";
+  // Successful payments get the full thank-you page.
+  if (isSuccess) redirect(`/thank-you${forRoute ? `?for=${encodeURIComponent(forRoute)}` : ""}`);
   const ticket = forRoute === masteryBundle.route ? masteryBundle : getMasteryProgram(forRoute);
   const back = getMasteryProgram(forRoute)?.path ?? "/AgentMastery";
 

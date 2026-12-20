@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { registerForMastery } from "@/lib/actions";
 import { HONEYPOT_FIELD, initialFormState, type FormState } from "@/lib/form-state";
+import { LocalPrice } from "./local-price";
 
 const experienceLevels = ["Complete beginner", "I've used AI tools like ChatGPT", "I can code a little", "Experienced developer"];
 
@@ -62,6 +63,9 @@ export interface TicketOption {
   label: string;
   note: string;
   usd: string;
+  /** USD and naira amounts, for the local-currency estimate. */
+  amount: number;
+  amountNGN: number | null;
   /** Naira price label, when naira payment is available for this ticket. */
   ngn: string | null;
   /** Card (Selfany) checkout is set up for this ticket. */
@@ -145,7 +149,7 @@ export function MasteryRegistrationForm({
                 <span className="font-black text-gray-900">{tickets[key].label}</span>
                 <span className="font-black text-gray-900">
                   {tickets[key].usd}
-                  {tickets[key].ngn && <span className="ml-1 text-sm font-semibold text-gray-500">/ {tickets[key].ngn}</span>}
+                  <LocalPrice usd={tickets[key].amount} ngn={tickets[key].amountNGN} className="ml-1 text-sm font-semibold text-gray-500" />
                 </span>
               </span>
               <span className="mt-0.5 block text-xs text-gray-600">{tickets[key].note}</span>

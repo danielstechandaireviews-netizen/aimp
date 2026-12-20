@@ -8,6 +8,7 @@ import { faqJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { MasteryCountdown } from "./countdown";
 import { lora, montserrat } from "./fonts";
+import { LocalPrice } from "./local-price";
 import { MasteryRegistrationForm, type Ticket, type TicketOption } from "./registration-form";
 
 const REGISTER = "#register";
@@ -29,7 +30,7 @@ function Eyebrow({ children, className }: { children: React.ReactNode; className
   return <p className={cn("mb-2 font-sans text-sm font-black tracking-widest text-gray-400 uppercase", className)}>{children}</p>;
 }
 
-function CtaButton({ children, sub, className }: { children: React.ReactNode; sub?: string; className?: string }) {
+function CtaButton({ children, sub, className }: { children: React.ReactNode; sub?: React.ReactNode; className?: string }) {
   return (
     <a
       href={REGISTER}
@@ -67,12 +68,16 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
   const bundlePrice = priceLabel(masteryBundle);
   const bundleSaving = p.price * masteryPrograms.length - masteryBundle.price;
   const testimonials = p.testimonials;
+  const local = <LocalPrice usd={p.price} ngn={p.priceNGN} />;
+  const bundleLocal = <LocalPrice usd={masteryBundle.price} ngn={masteryBundle.priceNGN} />;
   const naira = isFlutterwaveConfigured();
   const tickets: Record<Ticket, TicketOption> = {
     single: {
       label: p.title,
       note: `${p.dates} · 3 live evenings`,
       usd: price,
+      amount: p.price,
+      amountNGN: p.priceNGN,
       ngn: naira && p.priceNGN ? nairaLabel(p.priceNGN) : null,
       card: Boolean(p.selfanyUrl),
     },
@@ -80,6 +85,8 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
       label: "All 3 masterclasses (best value)",
       note: `Agent, App and Automation Mastery · save $${bundleSaving}`,
       usd: bundlePrice,
+      amount: masteryBundle.price,
+      amountNGN: masteryBundle.priceNGN,
       ngn: naira && masteryBundle.priceNGN ? nairaLabel(masteryBundle.priceNGN) : null,
       card: Boolean(masteryBundle.selfanyUrl),
     },
@@ -121,14 +128,23 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
             <div className="order-2 mx-auto mb-6 max-w-2xl md:order-1">{countdown}</div>
             <div className="order-2 mx-auto mb-10 max-w-2xl border-l-4 border-yellow-500 bg-yellow-100 p-4 text-left font-sans text-sm font-semibold text-gray-900 md:order-1 md:text-base">
               <span className="font-black text-red-600">ATTENTION:</span> {p.name} goes live <strong>{p.dates}</strong>. Seats are kept small so
-              everyone gets real help on Day 3. Your seat is just <strong>{price}</strong>, or{" "}
+              everyone gets real help on Day 3. Your seat is just <strong>{price}</strong>
+              {local}, or{" "}
               <a href={BUNDLE_HREF} className="text-blue-700 underline">
                 get all 3 masterclasses for <strong>{bundlePrice}</strong>
+                {bundleLocal}
               </a>
               .
             </div>
             <div className="order-1 mb-10 md:order-2 md:mb-0">
-              <CtaButton sub={`Click here to reserve your seat for just ${price}.`}>Secure Your Spot Now →</CtaButton>
+              <CtaButton
+                sub={
+                  <>
+                    Click here to reserve your seat for just {price}
+                    {local}.
+                  </>
+                }
+              >Secure Your Spot Now →</CtaButton>
             </div>
           </div>
         </div>
@@ -370,7 +386,9 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
           {/* BUNDLE */}
           <div className="border-4 border-gray-900 bg-yellow-400 p-6 font-sans text-gray-900 shadow-[6px_6px_0_0_rgba(0,0,0,0.9)] md:p-8">
             <p className="text-sm font-black tracking-widest text-red-700 uppercase">🔥 Best value · Save ${bundleSaving}</p>
-            <h2 className="mt-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">Get All 3 Masterclasses for Just {bundlePrice}</h2>
+            <h2 className="mt-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">Get All 3 Masterclasses for Just {bundlePrice}
+              <LocalPrice usd={masteryBundle.price} ngn={masteryBundle.priceNGN} className="block text-xl font-black sm:text-2xl" />
+            </h2>
             <p className="mt-3 font-serif text-base sm:text-lg">
               Agents, apps and automations are three different ways to get paid with AI. Learn all three and you can offer businesses the full
               package, for less than the price of three separate tickets.
@@ -394,6 +412,7 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
             </ul>
             <p className="mt-4 text-sm font-bold">
               Separately: <span className="line-through">${p.price * masteryPrograms.length}</span> · Bundle: {bundlePrice}
+              {bundleLocal}
             </p>
             <a href={BUNDLE_HREF} className="dr-button mt-5 block rounded-md px-4 py-4 text-center text-lg font-black uppercase no-underline sm:text-xl">
               Get the Bundle — {bundlePrice} →
@@ -427,8 +446,9 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
               Lock In {price} Today.
             </h2>
             <p className="mb-8 text-center font-bold">
-              {p.name} is a live, 3-evening masterclass: <strong>{p.dates}</strong>. Your seat is just <strong>{price}</strong>, or {bundlePrice} for
-              all three masterclasses.{" "}
+              {p.name} is a live, 3-evening masterclass: <strong>{p.dates}</strong>. Your seat is just <strong>{price}</strong>
+              {local}, or {bundlePrice}
+              {bundleLocal} for all three masterclasses.{" "}
               <span className="highlight-yellow">The only question is whether you&apos;re in the room when it happens, or hearing about it after.</span>
             </p>
 
@@ -438,9 +458,11 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
                 <span className="text-4xl font-black text-gray-900 sm:text-5xl">{price}</span>
                 {p.compareAtPrice && <span className="text-xl font-bold text-gray-400 line-through">${p.compareAtPrice}</span>}
               </p>
+              <LocalPrice usd={p.price} ngn={p.priceNGN} className="mb-2 block text-xl font-black text-gray-600" />
               <p className="mb-1 text-sm font-bold tracking-wider text-green-700 uppercase">Live admission · 3 evenings · {p.replay}</p>
               <p className="mb-6 text-sm font-bold text-gray-700">
-                Or all 3 masterclasses for <strong>{bundlePrice}</strong> (save ${bundleSaving})
+                Or all 3 masterclasses for <strong>{bundlePrice}</strong>
+                {bundleLocal} · save ${bundleSaving}
               </p>
               {countdown}
             </div>
@@ -489,7 +511,9 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
               <span className="text-red-600">Before Registration Closes.</span>
             </h2>
             <p className="mb-8 font-bold">
-              {p.dates} · Live online · Just {price} (or all 3 for {bundlePrice})
+              {p.dates} · Live online · Just {price}
+              {local} · or all 3 for {bundlePrice}
+              {bundleLocal}
             </p>
             <CtaButton sub="Takes one minute, then pay securely online.">Secure Your Spot — {price} →</CtaButton>
           </div>
@@ -510,6 +534,12 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
         <p className="mx-auto max-w-2xl text-xs">
           Results vary. We teach practical skills and how to sell them, but we don&apos;t guarantee any income. What you earn depends on your effort,
           your market and your follow-through.
+        </p>
+        <p className="mx-auto mt-3 max-w-2xl text-xs">
+          Prices are charged in US dollars, or in naira where shown. Amounts in other currencies are estimates; your bank converts at checkout.{" "}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">
+            Rates By Exchange Rate API
+          </a>
         </p>
         <p className="mt-6">
           © {year} {siteConfig.name} · {p.title}
@@ -545,7 +575,9 @@ export function MasterySalesPage({ program: p, source, defaultTicket }: { progra
         <div className="mx-auto flex max-w-[760px] items-center justify-between gap-3">
           <p className="text-xs leading-tight sm:text-sm">
             <span className="block font-black text-yellow-400 uppercase">{p.name} · Live</span>
-            <strong>{price}</strong> · all 3 for <strong>{bundlePrice}</strong>
+            <strong>{price}</strong>
+            {local} · all 3 for <strong>{bundlePrice}</strong>
+            {bundleLocal}
           </p>
           <a href={REGISTER} className="dr-button shrink-0 rounded-md px-4 py-2.5 text-sm font-black uppercase no-underline sm:px-6 sm:text-base">
             Secure My Spot →

@@ -1,0 +1,136 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { getMasteryProgram, masteryBundle, studentDashboardUrl } from "@/content/mastery";
+import { nextStepOffers, offerPriceLabel } from "@/content/next-steps";
+import { siteConfig, whatsappUrl } from "@/content/site";
+import { lora, montserrat } from "@/components/mastery/fonts";
+import { LocalPrice } from "@/components/mastery/local-price";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Thank you!",
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Where students land after paying: set it as the post-purchase redirect for each Selfany product,
+ * e.g. https://aimonipoint.com/thank-you?for=agent-mastery (or app-mastery, automation-mastery, mastery-bundle).
+ * Flutterwave (naira) payments come here too.
+ */
+export default async function ThankYouPage({ searchParams }: PageProps<"/thank-you">) {
+  const q = await searchParams;
+  const forRoute = typeof q.for === "string" ? q.for : "";
+  const ticket = forRoute === masteryBundle.route ? masteryBundle : getMasteryProgram(forRoute);
+  const askDaniel = whatsappUrl(`Hi Daniel, I just joined the ${ticket?.title ?? "Mastery masterclass"}. Which next step is right for me?`);
+
+  return (
+    <div className={cn("mastery min-h-dvh bg-white px-4 py-12 sm:py-16", montserrat.variable, lora.variable)}>
+      <div className="mx-auto max-w-[760px]">
+        {/* THANK YOU */}
+        <div className="dashed-box solid-shadow bg-yellow-50 p-6 text-center sm:p-10">
+          <p className="text-5xl" aria-hidden>
+            🎉
+          </p>
+          <h1 className="mt-4 text-3xl leading-tight font-black text-gray-900 sm:text-4xl">Thank You! You&apos;re In.</h1>
+          {ticket && (
+            <p className="mt-3 font-sans text-sm font-bold tracking-widest text-red-600 uppercase">
+              {ticket.title} · {ticket.dates}
+            </p>
+          )}
+          <div className="mt-6 flex flex-col items-center gap-4 text-left sm:flex-row sm:items-start">
+            <Image
+              src={siteConfig.owner.image}
+              alt={siteConfig.owner.name}
+              width={128}
+              height={128}
+              className="size-20 shrink-0 rounded-full border-[3px] border-white object-cover shadow-[0_8px_20px_rgba(0,0,0,0.10)]"
+            />
+            <div className="space-y-3 text-base text-gray-800 sm:text-lg">
+              <p>
+                Thank you for joining{ticket ? <strong> {ticket.title}</strong> : " the masterclass"}. I&apos;m genuinely excited to have you in the
+                room, and I can&apos;t wait to see what you build.
+              </p>
+              <p>
+                Your receipt is in your email. Your joining link arrives before Day 1, so keep an eye on your inbox (and your spam folder, just in
+                case). Block out the dates in your calendar now.
+              </p>
+              <p className="font-sans text-sm font-bold text-gray-900">— {siteConfig.owner.name}</p>
+            </div>
+          </div>
+          <div className="mt-8 space-y-3 font-sans">
+            {studentDashboardUrl && (
+              <a href={studentDashboardUrl} className="dr-button block rounded-md px-4 py-4 text-lg font-black uppercase no-underline">
+                Go to my dashboard →
+              </a>
+            )}
+            <a
+              href={whatsappUrl(`Hi Daniel, I just paid for the ${ticket?.title ?? "Mastery masterclass"}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-md bg-green-600 px-4 py-3 font-bold text-white hover:bg-green-700"
+            >
+              Say hello to Daniel on WhatsApp
+            </a>
+          </div>
+        </div>
+
+        {/* NEXT STEPS */}
+        <div className="mt-16 text-center">
+          <p className="mb-2 font-sans text-sm font-black tracking-widest text-gray-400 uppercase">Your next step</p>
+          <h2 className="text-2xl leading-tight font-black text-gray-900 sm:text-3xl md:text-4xl">
+            Ready to Go Further? <span className="text-blue-700">Keep Growing With AIMoniPoint.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-gray-700 sm:text-lg">
+            The masterclass gets you started. When you&apos;re ready to go deeper, every option below is available for AI App Development, AI
+            Automation and AI Agents.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-5 font-sans sm:grid-cols-2">
+          {nextStepOffers.map((o) => (
+            <div key={o.id} className="flex flex-col rounded-lg border-2 border-gray-900 bg-white p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.85)]">
+              <p className="text-3xl" aria-hidden>
+                {o.emoji}
+              </p>
+              <h3 className="mt-2 text-xl font-black text-gray-900">{o.name}</h3>
+              <p className="mt-1 text-xs font-bold tracking-wider text-red-600 uppercase">All 3 routes · {o.priceNote}</p>
+              <p className="mt-3 text-2xl font-black text-gray-900">
+                {offerPriceLabel(o)}
+                {o.price !== null && <LocalPrice usd={o.price} className="ml-1 text-sm font-semibold text-gray-500" />}
+              </p>
+              <p className="mt-3 flex-1 font-serif text-base text-gray-700">{o.body}</p>
+              <Link href={o.href} className="dr-button mt-5 block rounded-md px-4 py-3 text-center text-base font-black uppercase no-underline">
+                {o.cta} →
+              </Link>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-lg bg-gray-900 p-6 text-center font-sans text-white sm:p-8">
+          <p className="text-lg font-black text-yellow-400">Not sure which is right for you?</p>
+          <p className="mt-2 text-sm text-gray-300 sm:text-base">Message Daniel and he&apos;ll point you to the best next step for your goals.</p>
+          <a
+            href={askDaniel}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-block rounded-md bg-green-600 px-6 py-3 font-bold text-white hover:bg-green-700"
+          >
+            Ask Daniel on WhatsApp
+          </a>
+        </div>
+
+        <p className="mt-10 text-center font-sans text-xs text-gray-500">
+          Prices in US dollars. Amounts in brackets are estimates in your local currency.{" "}
+          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">
+            Rates By Exchange Rate API
+          </a>
+          {" · "}
+          <Link href="/" className="underline">
+            {siteConfig.name}
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
