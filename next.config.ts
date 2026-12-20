@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
       { source: "/agent-mastery", destination: "/AgentMastery", permanent: true },
       { source: "/app-mastery", destination: "/AppMastery", permanent: true },
       { source: "/automation-mastery", destination: "/AutomationMastery", permanent: true },
+      // Short link printed on the all-in-one Mastery banner (/flyer/mastery): opens Agent Mastery with the bundle preselected.
+      { source: "/Mastery", destination: "/AgentMastery?ticket=bundle", permanent: false },
+      { source: "/mastery", destination: "/AgentMastery?ticket=bundle", permanent: false },
     ];
   },
   async headers() {
