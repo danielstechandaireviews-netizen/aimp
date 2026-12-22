@@ -231,7 +231,7 @@ export async function registerForMastery(_prev: FormState, formData: FormData): 
     if (!saved.ok && !notified.ok) return { status: "error", message: GENERIC_ERROR, values: result.values };
   }
 
-  // Card payments: Selfany's checkout takes it from here (set its post-purchase redirect to your dashboard).
+  // Card payments: Selfany's checkout takes it from here (each Selfany product redirects to /thank-you?for=<route> after purchase).
   if (payByCard) redirect(ticket.selfanyUrl);
 
   if (payInNaira) {

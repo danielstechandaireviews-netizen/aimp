@@ -80,7 +80,7 @@ export const masteryBundle = {
   /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
   priceNGN: 48000 as number | null,
   /** Selfany checkout link for the bundle. Leave "" to fall back to WhatsApp payment. */
-  selfanyUrl: "",
+  selfanyUrl: "https://selfany.com/aibundlemastery",
   webinarUrl: "",
 };
 export type MasteryTicketRoute = MasteryRoute | typeof masteryBundle.route;
@@ -157,7 +157,7 @@ const agent: MasteryProgram = {
   compareAtPrice: null,
   replay: "14-day replay access",
   priceNGN: 20000,
-  selfanyUrl: "",
+  selfanyUrl: "https://selfany.com/aiagentsmastery",
   webinarUrl: "",
   testimonials: [
     { quote: "Dan, well done! Your course is good and explanatory.", name: "Joy", role: "AI Agents student", location: "Canada" },
@@ -269,7 +269,7 @@ const app: MasteryProgram = {
   compareAtPrice: null,
   replay: "14-day replay access",
   priceNGN: 20000,
-  selfanyUrl: "",
+  selfanyUrl: "https://selfany.com/aiappmastery",
   webinarUrl: "",
   testimonials: appTestimonials,
   hero: {
@@ -377,7 +377,7 @@ const automation: MasteryProgram = {
   compareAtPrice: null,
   replay: "14-day replay access",
   priceNGN: 20000,
-  selfanyUrl: "",
+  selfanyUrl: "https://selfany.com/aiautomationmastery",
   webinarUrl: "",
   testimonials: [
     { quote: "Daniel has a way of breaking these things down that makes them look very simple, direct and straight to the point.", name: "Ruth", role: "AI Automation student", location: "Canada" },
