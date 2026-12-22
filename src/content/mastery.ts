@@ -35,6 +35,11 @@ export interface MasteryProgram {
   priceNGN: number | null;
   /** Selfany checkout link for this masterclass. Leave "" to fall back to WhatsApp payment. */
   selfanyUrl: string;
+  /**
+   * The pre-recorded webinar students get after paying (YouTube unlisted, Vimeo, Google Drive…).
+   * Shown as a Watch / Download button on the /thank-you page. Leave "" to point students to their Selfany receipt email.
+   */
+  webinarUrl: string;
   replay: string;
   /** Shown on this page only. Real, consented quotes. */
   testimonials: MasteryTestimonial[];
@@ -76,6 +81,7 @@ export const masteryBundle = {
   priceNGN: 48000 as number | null,
   /** Selfany checkout link for the bundle. Leave "" to fall back to WhatsApp payment. */
   selfanyUrl: "",
+  webinarUrl: "",
 };
 export type MasteryTicketRoute = MasteryRoute | typeof masteryBundle.route;
 
@@ -152,6 +158,7 @@ const agent: MasteryProgram = {
   replay: "14-day replay access",
   priceNGN: 20000,
   selfanyUrl: "",
+  webinarUrl: "",
   testimonials: [
     { quote: "Dan, well done! Your course is good and explanatory.", name: "Joy", role: "AI Agents student", location: "Canada" },
     { quote: "I thought I knew a few things until I took time to watch your course. I have picked up a lot from you. Well done, Daniel.", name: "Cecilia", role: "AI Agents student" },
@@ -263,6 +270,7 @@ const app: MasteryProgram = {
   replay: "14-day replay access",
   priceNGN: 20000,
   selfanyUrl: "",
+  webinarUrl: "",
   testimonials: appTestimonials,
   hero: {
     headline: "You Don't Need to Be a Developer Anymore.",
@@ -370,6 +378,7 @@ const automation: MasteryProgram = {
   replay: "14-day replay access",
   priceNGN: 20000,
   selfanyUrl: "",
+  webinarUrl: "",
   testimonials: [
     { quote: "Daniel has a way of breaking these things down that makes them look very simple, direct and straight to the point.", name: "Ruth", role: "AI Automation student", location: "Canada" },
     { quote: "I really enjoyed your class. You are a good teacher.", name: "Light", role: "AI Automation student", location: "Canada" },

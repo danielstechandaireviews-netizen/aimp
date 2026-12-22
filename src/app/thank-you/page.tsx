@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getMasteryProgram, masteryBundle, studentDashboardUrl } from "@/content/mastery";
-import { nextStepOffers } from "@/content/next-steps";
+import { getMasteryProgram, masteryBundle, masteryPrograms, studentDashboardUrl, type MasteryRoute } from "@/content/mastery";
+import { communityOffer, isExternal, nextStepOffers, teachingCountries } from "@/content/next-steps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { lora, montserrat } from "@/components/mastery/fonts";
 import { LocalPrice } from "@/components/mastery/local-price";
@@ -13,31 +13,51 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Product names as they appear on Selfany. */
+const productNames: Record<MasteryRoute | typeof masteryBundle.route, string> = {
+  "app-mastery": "AI App Development Mastery",
+  "automation-mastery": "AI Automation Mastery",
+  "agent-mastery": "AI Agents Mastery",
+  "mastery-bundle": "AI Mastery Bundle",
+};
+
 /**
  * Where students land after paying: set it as the post-purchase redirect for each Selfany product,
  * e.g. https://aimonipoint.com/thank-you?for=agent-mastery (or app-mastery, automation-mastery, mastery-bundle).
  * Flutterwave (naira) payments come here too.
+ * Webinar links come from `webinarUrl` in src/content/mastery.ts.
  */
 export default async function ThankYouPage({ searchParams }: PageProps<"/thank-you">) {
   const q = await searchParams;
   const forRoute = typeof q.for === "string" ? q.for : "";
-  const ticket = forRoute === masteryBundle.route ? masteryBundle : getMasteryProgram(forRoute);
-  const askDaniel = whatsappUrl(`Hi Daniel, I just joined the ${ticket?.title ?? "Mastery masterclass"}. Which next step is right for me?`);
+  const isBundle = forRoute === masteryBundle.route;
+  const program = getMasteryProgram(forRoute);
+  const productName = isBundle || program ? productNames[forRoute as keyof typeof productNames] : null;
+
+  // The bundle unlocks all three webinars; a single package unlocks its own.
+  const webinars = (
+    isBundle
+      ? [
+          ...(masteryBundle.webinarUrl ? [{ name: "AI Mastery Bundle", url: masteryBundle.webinarUrl }] : []),
+          ...masteryPrograms.map((p) => ({ name: productNames[p.route], url: p.webinarUrl })),
+        ]
+      : program
+        ? [{ name: productNames[program.route], url: program.webinarUrl }]
+        : []
+  ).filter((w) => w.url);
+
+  const askDaniel = whatsappUrl(`Hi Daniel, I just bought ${productName ?? "a Mastery package"}. Which next step is right for me?`);
 
   return (
     <div className={cn("mastery min-h-dvh bg-white px-4 py-12 sm:py-16", montserrat.variable, lora.variable)}>
       <div className="mx-auto max-w-[760px]">
-        {/* THANK YOU */}
+        {/* THANK YOU + WEBINAR */}
         <div className="dashed-box solid-shadow bg-yellow-50 p-6 text-center sm:p-10">
           <p className="text-5xl" aria-hidden>
             🎉
           </p>
           <h1 className="mt-4 text-3xl leading-tight font-black text-gray-900 sm:text-4xl">Thank You! You&apos;re In.</h1>
-          {ticket && (
-            <p className="mt-3 font-sans text-sm font-bold tracking-widest text-red-600 uppercase">
-              {ticket.title} · {ticket.dates}
-            </p>
-          )}
+          {productName && <p className="mt-3 font-sans text-sm font-bold tracking-widest text-red-600 uppercase">{productName}</p>}
           <div className="mt-6 flex flex-col items-center gap-4 text-left sm:flex-row sm:items-start">
             <Image
               src={siteConfig.owner.image}
@@ -48,24 +68,57 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
             />
             <div className="space-y-3 text-base text-gray-800 sm:text-lg">
               <p>
-                Thank you for joining{ticket ? <strong> {ticket.title}</strong> : " the masterclass"}. I&apos;m genuinely excited to have you in the
-                room, and I can&apos;t wait to see what you build.
+                Thank you for your purchase{productName ? (
+                  <>
+                    {" "}
+                    of the <strong>{productName}</strong>
+                  </>
+                ) : (
+                  ""
+                )}. I&apos;m genuinely excited to have you here, and
+                I can&apos;t wait to see what you build.
               </p>
               <p>
-                Your receipt is in your email. Your joining link arrives before Day 1, so keep an eye on your inbox (and your spam folder, just in
-                case). Block out the dates in your calendar now.
+                {webinars.length > 0
+                  ? "Your webinar is ready below. Watch it now, or download it to keep. Your receipt is in your email."
+                  : "Your webinar link and receipt are on their way to your email."}
               </p>
               <p className="font-sans text-sm font-bold text-gray-900">— {siteConfig.owner.name}</p>
             </div>
           </div>
+
           <div className="mt-8 space-y-3 font-sans">
+            {webinars.length > 0 ? (
+              webinars.map((w) => (
+                <a
+                  key={w.name}
+                  href={w.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dr-button block rounded-md px-4 py-4 text-lg font-black uppercase no-underline sm:text-xl"
+                >
+                  ▶ Watch / Download {webinars.length > 1 ? `${w.name} Webinar` : "Your Webinar Here"}
+                  <span className="mt-1 block text-xs font-semibold tracking-normal text-orange-100 normal-case [text-shadow:none] sm:text-sm">
+                    Opens in a new tab · 30 minutes
+                  </span>
+                </a>
+              ))
+            ) : (
+              <div className="rounded-md border-2 border-amber-500 bg-white p-4 text-left text-gray-900">
+                <p className="font-black">📩 Your webinar link is in your email</p>
+                <p className="mt-1 text-sm text-gray-700">
+                  Look for your Selfany receipt (check your spam folder too). Can&apos;t find it? Message Daniel on WhatsApp and he&apos;ll send it right
+                  away.
+                </p>
+              </div>
+            )}
             {studentDashboardUrl && (
-              <a href={studentDashboardUrl} className="dr-button block rounded-md px-4 py-4 text-lg font-black uppercase no-underline">
+              <a href={studentDashboardUrl} className="block rounded-md bg-gray-900 px-4 py-3 font-bold text-white hover:bg-gray-800">
                 Go to my dashboard →
               </a>
             )}
             <a
-              href={whatsappUrl(`Hi Daniel, I just paid for the ${ticket?.title ?? "Mastery masterclass"}.`)}
+              href={whatsappUrl(`Hi Daniel, I just bought ${productName ?? "a Mastery package"}.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="block rounded-md bg-green-600 px-4 py-3 font-bold text-white hover:bg-green-700"
@@ -82,30 +135,51 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
             Ready to Go Further? <span className="text-blue-700">Keep Growing With AIMoniPoint.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-gray-700 sm:text-lg">
-            The masterclass gets you started. When you&apos;re ready to go deeper, every option below is available for AI App Development, AI
-            Automation and AI Agents.
+            The webinar gets you started. When you&apos;re ready to go deeper, choose your route: AI App Development, AI Automation or AI Agents.
+          </p>
+          <p className="mx-auto mt-4 inline-block rounded-full bg-gray-900 px-5 py-2 font-sans text-sm font-bold text-white">
+            🌍 We teach students across {teachingCountries}, 100% online.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-5 font-sans sm:grid-cols-2">
-          {nextStepOffers.map((o) => (
-            <div key={o.id} className="flex flex-col rounded-lg border-2 border-gray-900 bg-white p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.85)]">
-              <p className="text-3xl" aria-hidden>
-                {o.emoji}
-              </p>
-              <h3 className="mt-2 text-xl font-black text-gray-900">{o.name}</h3>
-              <p className="mt-1 text-xs font-bold tracking-wider text-red-600 uppercase">All 3 routes · {o.priceNote}</p>
-              <p className="mt-3 text-2xl font-black text-gray-900">
-                {o.price === null ? "Negotiable" : `$${o.price} USD`}
-                {o.priceUnit && <span className="ml-1 text-base font-bold text-gray-600">{o.priceUnit}</span>}
-                {o.price !== null && <LocalPrice usd={o.price} className="ml-1 text-sm font-semibold text-gray-500" />}
-              </p>
-              <p className="mt-3 flex-1 font-serif text-base text-gray-700">{o.body}</p>
-              <Link href={o.href} className="dr-button mt-5 block rounded-md px-4 py-3 text-center text-base font-black uppercase no-underline">
-                {o.cta} →
-              </Link>
-            </div>
-          ))}
+        <div className="mt-8 grid gap-5 font-sans md:grid-cols-3">
+          {nextStepOffers.map((o) => {
+            const external = isExternal(o.href);
+            const className = "dr-button mt-5 block rounded-md px-4 py-3 text-center text-base font-black uppercase no-underline";
+            return (
+              <div key={o.id} className="flex flex-col rounded-lg border-2 border-gray-900 bg-white p-5 shadow-[4px_4px_0_0_rgba(0,0,0,0.85)]">
+                <p className="text-3xl" aria-hidden>
+                  {o.emoji}
+                </p>
+                <h3 className="mt-2 text-xl font-black text-gray-900">{o.name}</h3>
+                <p className="mt-1 text-xs font-bold tracking-wider text-red-600 uppercase">{o.priceNote}</p>
+                <p className="mt-3 text-2xl font-black whitespace-nowrap text-gray-900">
+                  {o.price === null ? "Negotiable" : `$${o.price} USD`}
+                  {o.priceUnit && <span className="block text-sm font-bold text-gray-600">{o.priceUnit}</span>}
+                </p>
+                {o.price !== null && <LocalPrice usd={o.price} className="text-sm font-semibold text-gray-500" />}
+                <p className="mt-3 flex-1 font-serif text-base text-gray-700">{o.body}</p>
+                {external ? (
+                  <a href={o.href} target="_blank" rel="noopener noreferrer" className={className}>
+                    {o.cta} →
+                  </a>
+                ) : (
+                  <Link href={o.href} className={className}>
+                    {o.cta} →
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-lg border-2 border-dashed border-gray-300 p-5 font-sans sm:flex-row sm:items-center">
+          <p className="text-sm text-gray-700">
+            🤝 <strong>{communityOffer.name}</strong> ({communityOffer.priceLabel}): {communityOffer.body}
+          </p>
+          <Link href={communityOffer.href} className="shrink-0 text-sm font-black text-blue-700 underline">
+            {communityOffer.cta} →
+          </Link>
         </div>
 
         <div className="mt-10 rounded-lg bg-gray-900 p-6 text-center font-sans text-white sm:p-8">

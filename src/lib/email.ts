@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { allRoutes, nextStepOffers, offerPriceLabel } from "@/content/next-steps";
+import { allRoutes, isExternal, nextStepOffers, offerPriceLabel } from "@/content/next-steps";
 import { absoluteUrl } from "@/lib/utils";
 
 /**
@@ -123,10 +123,10 @@ export async function sendPaymentConfirmation(
   const offersHtml = nextStepOffers
     .map(
       (o) =>
-        `<li style="margin-bottom:10px"><strong>${escapeHtml(o.name)}</strong> (${escapeHtml(offerPriceLabel(o))}, ${escapeHtml(o.priceNote)}): ${escapeHtml(o.body)} <a href="${escapeHtml(absoluteUrl(o.href))}">${escapeHtml(o.cta)}</a></li>`,
+        `<li style="margin-bottom:10px"><strong>${escapeHtml(o.name)}</strong> (${escapeHtml(offerPriceLabel(o))}, ${escapeHtml(o.priceNote)}): ${escapeHtml(o.body)} <a href="${escapeHtml((isExternal(o.href) ? o.href : absoluteUrl(o.href)))}">${escapeHtml(o.cta)}</a></li>`,
     )
     .join("");
-  const offersText = nextStepOffers.map((o) => `- ${o.name} (${offerPriceLabel(o)}, ${o.priceNote}): ${absoluteUrl(o.href)}`).join("\n");
+  const offersText = nextStepOffers.map((o) => `- ${o.name} (${offerPriceLabel(o)}, ${o.priceNote}): ${(isExternal(o.href) ? o.href : absoluteUrl(o.href))}`).join("\n");
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;font-size:15px;color:#111;line-height:1.6">
       <p>Hi ${escapeHtml(firstName)},</p>
