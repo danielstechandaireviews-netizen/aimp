@@ -36,10 +36,12 @@ const nextConfig: NextConfig = {
       { source: "/agent-mastery", destination: "/AgentMastery", permanent: true },
       { source: "/app-mastery", destination: "/AppMastery", permanent: true },
       { source: "/automation-mastery", destination: "/AutomationMastery", permanent: true },
-      // Short link printed on the all-in-one Mastery banner (/flyer/mastery): opens Agent Mastery with the bundle preselected.
-      { source: "/Mastery", destination: "/AgentMastery?ticket=bundle", permanent: false },
-      { source: "/mastery", destination: "/AgentMastery?ticket=bundle", permanent: false },
     ];
+  },
+  // Lowercase /mastery shows the /Mastery product picker (src/app/Mastery), the short link printed on the banners.
+  // A rewrite, not a redirect: redirect matching ignores case, so /mastery → /Mastery would loop.
+  async rewrites() {
+    return [{ source: "/mastery", destination: "/Mastery" }];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

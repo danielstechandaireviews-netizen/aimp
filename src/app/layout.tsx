@@ -14,7 +14,7 @@ import { ogImageUrl, organizationJsonLd, personJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 /** Standalone sales pages render without the site header, footer and chat widget. */
-const salesPagePaths = [...masteryPrograms.map((p) => p.path), "/payment/status", "/thank-you"];
+const salesPagePaths = [...masteryPrograms.map((p) => p.path), "/Mastery", "/payment/status", "/thank-you"];
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const bricolage = Bricolage_Grotesque({

@@ -27,7 +27,7 @@ const naira = (amount: number) => `NGN ${amount.toLocaleString("en-NG")}`;
 const sizes = { portrait: [1080, 1350], story: [1080, 1920], landscape: [1200, 630] } as const;
 type Format = keyof typeof sizes;
 
-/** Short link printed on the banner; redirects to the Agent Mastery page with the bundle preselected (see next.config.ts). */
+/** Short link printed on the banner: the /Mastery product picker (src/app/Mastery). */
 const LINK_PATH = "/Mastery";
 
 /**

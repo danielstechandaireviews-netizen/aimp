@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getMasteryProgram, masteryBundle, masteryPrograms, studentDashboardUrl, type MasteryRoute } from "@/content/mastery";
+import { getMasteryProgram, masteryBundle, masteryProductNames, masteryPrograms, studentDashboardUrl } from "@/content/mastery";
 import { communityOffer, isExternal, nextStepOffers, teachingCountries } from "@/content/next-steps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { lora, montserrat } from "@/components/mastery/fonts";
@@ -15,13 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Product names as they appear on Selfany. */
-const productNames: Record<MasteryRoute | typeof masteryBundle.route, string> = {
-  "app-mastery": "AI App Development Mastery",
-  "automation-mastery": "AI Automation Mastery",
-  "agent-mastery": "AI Agents Mastery",
-  "mastery-bundle": "AI Mastery Bundle",
-};
+const productNames = masteryProductNames;
 
 /**
  * Where students land after paying: set it as the post-purchase redirect for each Selfany product,

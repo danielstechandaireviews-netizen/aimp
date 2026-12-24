@@ -86,6 +86,14 @@ export const masteryBundle = {
 };
 export type MasteryTicketRoute = MasteryRoute | typeof masteryBundle.route;
 
+/** Product names as they appear on Selfany, the /Mastery picker and the /thank-you page. */
+export const masteryProductNames: Record<MasteryTicketRoute, string> = {
+  "app-mastery": "AI App Development Mastery",
+  "automation-mastery": "AI Automation Mastery",
+  "agent-mastery": "AI Agents Mastery",
+  "mastery-bundle": "AI Mastery Bundle",
+};
+
 /**
  * Where students land after paying (e.g. your course app's dashboard).
  * Set NEXT_PUBLIC_STUDENT_DASHBOARD_URL; until then they see a confirmation page on this site.
