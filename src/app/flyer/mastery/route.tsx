@@ -27,21 +27,13 @@ const naira = (amount: number) => `NGN ${amount.toLocaleString("en-NG")}`;
 const sizes = { portrait: [1080, 1350], story: [1080, 1920], landscape: [1200, 630] } as const;
 type Format = keyof typeof sizes;
 
-/** "January 30 – February 1, 2027" → "Jan 30 – Feb 1" */
-const shortDates = (d: string) =>
-  d
-    .replace(/,\s*\d{4}$/, "")
-    .replace(/January/g, "Jan")
-    .replace(/February/g, "Feb")
-    .replace(/March/g, "Mar");
-
 /** Short link printed on the banner; redirects to the Agent Mastery page with the bundle preselected (see next.config.ts). */
 const LINK_PATH = "/Mastery";
 
 /**
  * All-in-one banner for the 3 Mastery masterclasses and the bundle. /flyer/mastery, plus:
  *   ?format=portrait (1080×1350) | story (1080×1920) | landscape (1200×630)
- * Names, dates and prices come from src/content/mastery.ts. The QR code opens the /Mastery short link.
+ * No dates on the banner: students see their date and time after signing up. Names and prices come from src/content/mastery.ts. The QR code opens the /Mastery short link.
  */
 export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("format");
@@ -60,12 +52,11 @@ export async function GET(request: NextRequest) {
   const single = masteryPrograms[0];
   const singlePrice = `$${single.price}`;
   const bundlePrice = `$${masteryBundle.price}`;
-  const allDates = shortDates(masteryBundle.dates);
 
   const headlineSize = story ? 118 : landscape ? 66 : 100;
   const photoW = story ? 300 : landscape ? 300 : 280;
   const photoH = story ? 400 : landscape ? 420 : 340;
-  const stickerSize = story ? 210 : landscape ? 180 : 200;
+  const stickerSize = story ? 210 : landscape ? 170 : 200;
 
   const brandRow = (
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -107,7 +98,7 @@ export async function GET(request: NextRequest) {
         borderRadius: 999,
       }}
     >
-      AI Mastery · 3 live masterclasses · {allDates}
+      AI Mastery · 3 live masterclasses{landscape ? "" : " · 100% online"}
     </div>
   );
 
@@ -123,7 +114,7 @@ export async function GET(request: NextRequest) {
     <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: story ? 16 : landscape ? 8 : 12 }}>
       {!landscape && (
         <div style={{ display: "flex", fontSize: 24, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase", color: muted }}>
-          3 evenings each · {singlePrice} each
+          3 days each · {singlePrice} each
         </div>
       )}
       {masteryPrograms.map((p, i) => (
@@ -157,7 +148,7 @@ export async function GET(request: NextRequest) {
           </div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
             <span style={{ display: "flex", fontSize: story ? 31 : landscape ? 22 : 30, fontWeight: 800, lineHeight: 1.1 }}>{p.name}</span>
-            <span style={{ display: "flex", fontSize: story ? 24 : landscape ? 16 : 21, fontWeight: 600, color: muted }}>{shortDates(p.dates)} · 7 PM WAT</span>
+            <span style={{ display: "flex", fontSize: story ? 24 : landscape ? 16 : 21, fontWeight: 600, color: muted }}>Live + downloadable video</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
             <span style={{ display: "flex", fontSize: story ? 36 : landscape ? 22 : 30, fontWeight: 800, color: accents[p.route] }}>{singlePrice}</span>
@@ -236,7 +227,7 @@ export async function GET(request: NextRequest) {
   ));
 
   const body = landscape ? (
-    <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between", gap: 70 }}>
+    <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between", gap: 120 }}>
       <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", justifyContent: "space-between" }}>
         {brandRow}
         {labelPill}

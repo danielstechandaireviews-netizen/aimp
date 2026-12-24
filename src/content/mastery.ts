@@ -24,7 +24,7 @@ export interface MasteryProgram {
   name: string;
   title: string;
   dates: string;
-  /** Shown under the countdown, e.g. "Starts Friday, January 1 · 7:00 PM WAT". */
+  /** Shown under the countdown, e.g. "Starts Friday, January 1 · 3:00 PM WAT". */
   starts: string;
   schedule: string;
   startsAt: string;
@@ -37,7 +37,8 @@ export interface MasteryProgram {
   selfanyUrl: string;
   /**
    * The pre-recorded webinar students get after paying (YouTube unlisted, Vimeo, Google Drive…).
-   * Shown as a Watch / Download button on the /thank-you page. Leave "" to point students to their Selfany receipt email.
+   * Shown as a Watch / Download button on the /thank-you page from `startsAt` onwards (locked with a countdown before that).
+   * Leave "" to point students to their Selfany receipt email.
    */
   webinarUrl: string;
   replay: string;
@@ -142,7 +143,7 @@ const notForYouBase = [
   "You're expecting guaranteed income. Nobody honest can promise that",
 ];
 
-const agentSchedule = "Fri – Sun · 7:00 PM WAT (6:00 PM GMT) · about 2.5 hours a day";
+const agentSchedule = "Fri – Sun · 3:00 PM WAT (2:00 PM GMT) · about 2 hours a day";
 const agent: MasteryProgram = {
   route: "agent-mastery",
   id: "agent-mastery-2027-01",
@@ -150,9 +151,9 @@ const agent: MasteryProgram = {
   name: "Agent Mastery",
   title: "Agent Mastery Masterclass",
   dates: "January 1–3, 2027",
-  starts: "Starts Friday, January 1 · 7:00 PM WAT",
+  starts: "Starts Friday, January 1 · 3:00 PM WAT",
   schedule: agentSchedule,
-  startsAt: "2027-01-01T19:00:00+01:00",
+  startsAt: "2027-01-01T15:00:00+01:00",
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
@@ -254,7 +255,7 @@ const agent: MasteryProgram = {
   closingQuote: "Using AI saves you time. Building AI pays you. I want you on the side that gets paid.",
 };
 
-const appSchedule = "Fri – Sun · 7:00 PM WAT (6:00 PM GMT) · about 2.5 hours a day";
+const appSchedule = "Fri – Sun · 5:00 PM WAT (4:00 PM GMT) · about 2 hours a day";
 const app: MasteryProgram = {
   route: "app-mastery",
   id: "app-mastery-2027-01",
@@ -262,9 +263,9 @@ const app: MasteryProgram = {
   name: "App Mastery",
   title: "App Mastery Masterclass",
   dates: "January 1–3, 2027",
-  starts: "Starts Friday, January 1 · 7:00 PM WAT",
+  starts: "Starts Friday, January 1 · 5:00 PM WAT",
   schedule: appSchedule,
-  startsAt: "2027-01-01T19:00:00+01:00",
+  startsAt: "2027-01-01T17:00:00+01:00",
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
@@ -362,7 +363,7 @@ const app: MasteryProgram = {
   closingQuote: "An idea in your notes app pays you nothing. A live app with a price tag can. Let's build yours.",
 };
 
-const automationSchedule = "Fri – Sun · 7:00 PM WAT (6:00 PM GMT) · about 2.5 hours a day";
+const automationSchedule = "Fri – Sun · 7:00 PM WAT (6:00 PM GMT) · about 2 hours a day";
 const automation: MasteryProgram = {
   route: "automation-mastery",
   id: "automation-mastery-2027-02",

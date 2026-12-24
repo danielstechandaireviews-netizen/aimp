@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { getMasteryProgram, masteryBundle, masteryPrograms, studentDashboardUrl, type MasteryRoute } from "@/content/mastery";
 import { communityOffer, isExternal, nextStepOffers, teachingCountries } from "@/content/next-steps";
 import { siteConfig, whatsappUrl } from "@/content/site";
 import { lora, montserrat } from "@/components/mastery/fonts";
 import { LocalPrice } from "@/components/mastery/local-price";
+import { MasteryCountdown } from "@/components/mastery/countdown";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -25,8 +27,15 @@ const productNames: Record<MasteryRoute | typeof masteryBundle.route, string> = 
  * Where students land after paying: set it as the post-purchase redirect for each Selfany product,
  * e.g. https://aimonipoint.com/thank-you?for=agent-mastery (or app-mastery, automation-mastery, mastery-bundle).
  * Flutterwave (naira) payments come here too.
- * Webinar links come from `webinarUrl` in src/content/mastery.ts.
+ * Webinar links come from `webinarUrl` in src/content/mastery.ts. Each stays locked (and out of the page's HTML)
+ * until its masterclass's `startsAt`; before that the student sees the date, time and a countdown.
  */
+/** The time of this request: rendered per request so the webinar lock is checked against the current time. */
+async function requestTime() {
+  await connection();
+  return Date.now();
+}
+
 export default async function ThankYouPage({ searchParams }: PageProps<"/thank-you">) {
   const q = await searchParams;
   const forRoute = typeof q.for === "string" ? q.for : "";
@@ -34,17 +43,21 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
   const program = getMasteryProgram(forRoute);
   const productName = isBundle || program ? productNames[forRoute as keyof typeof productNames] : null;
 
+  const now = await requestTime();
+
   // The bundle unlocks all three webinars; a single package unlocks its own.
-  const webinars = (
-    isBundle
-      ? [
-          ...(masteryBundle.webinarUrl ? [{ name: "AI Mastery Bundle", url: masteryBundle.webinarUrl }] : []),
-          ...masteryPrograms.map((p) => ({ name: productNames[p.route], url: p.webinarUrl })),
-        ]
-      : program
-        ? [{ name: productNames[program.route], url: program.webinarUrl }]
-        : []
-  ).filter((w) => w.url);
+  const included = isBundle ? masteryPrograms : program ? [program] : [];
+  const webinars = included.map((p) => {
+    const locked = now < new Date(p.startsAt).getTime();
+    return { name: productNames[p.route], starts: p.starts, schedule: p.schedule, startsAt: p.startsAt, locked, url: locked ? "" : p.webinarUrl };
+  });
+  if (isBundle && masteryBundle.webinarUrl && webinars.length && !webinars[0].locked) {
+    webinars.unshift({ ...webinars[0], name: "AI Mastery Bundle", url: masteryBundle.webinarUrl });
+  }
+  const ready = webinars.filter((w) => w.url);
+  const waiting = webinars.filter((w) => w.locked);
+  const missing = webinars.filter((w) => !w.locked && !w.url);
+  const firstLocked = [...waiting].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
 
   const askDaniel = whatsappUrl(`Hi Daniel, I just bought ${productName ?? "a Mastery package"}. Which next step is right for me?`);
 
@@ -79,31 +92,50 @@ export default async function ThankYouPage({ searchParams }: PageProps<"/thank-y
                 I can&apos;t wait to see what you build.
               </p>
               <p>
-                {webinars.length > 0
-                  ? "Your webinar is ready below. Watch it now, or download it to keep. Your receipt is in your email."
-                  : "Your webinar link and receipt are on their way to your email."}
+                {waiting.length > 0
+                  ? `Your webinar${webinars.length > 1 ? "s unlock" : " unlocks"} on this page at the time below. Bookmark this page and come back then to watch or download. Your receipt is in your email.`
+                  : ready.length > 0
+                    ? "Your webinar is ready below. Watch it now, or download it to keep. Your receipt is in your email."
+                    : "Your webinar link and receipt are on their way to your email."}
               </p>
               <p className="font-sans text-sm font-bold text-gray-900">— {siteConfig.owner.name}</p>
             </div>
           </div>
 
           <div className="mt-8 space-y-3 font-sans">
-            {webinars.length > 0 ? (
-              webinars.map((w) => (
-                <a
-                  key={w.name}
-                  href={w.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="dr-button block rounded-md px-4 py-4 text-lg font-black uppercase no-underline sm:text-xl"
-                >
-                  ▶ Watch / Download {webinars.length > 1 ? `${w.name} Webinar` : "Your Webinar Here"}
-                  <span className="mt-1 block text-xs font-semibold tracking-normal text-orange-100 normal-case [text-shadow:none] sm:text-sm">
-                    Opens in a new tab · 30 minutes
-                  </span>
-                </a>
-              ))
-            ) : (
+            {waiting.length > 0 && (
+              <div className="rounded-md border-2 border-gray-900 bg-white p-5 text-left text-gray-900">
+                <p className="text-center text-lg font-black">🔒 Your webinar{waiting.length > 1 ? "s" : ""} unlock{waiting.length > 1 ? "" : "s"} here</p>
+                <div className="mt-4">
+                  <MasteryCountdown to={firstLocked.startsAt} state={waiting.length > 1 ? `First up: ${firstLocked.name}` : firstLocked.name} sub={firstLocked.starts} />
+                </div>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {waiting.map((w) => (
+                    <li key={w.name} className="rounded border border-gray-200 bg-gray-50 px-3 py-2">
+                      <strong>{w.name}</strong>
+                      <span className="block text-gray-700">{w.starts.replace(/^Starts /, "")}</span>
+                      <span className="block text-xs text-gray-500">{w.schedule}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-gray-600">When the countdown ends, refresh this page and the Watch / Download button appears.</p>
+              </div>
+            )}
+            {ready.map((w) => (
+              <a
+                key={w.name}
+                href={w.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="dr-button block rounded-md px-4 py-4 text-lg font-black uppercase no-underline sm:text-xl"
+              >
+                ▶ Watch / Download {webinars.length > 1 ? `${w.name} Webinar` : "Your Webinar Here"}
+                <span className="mt-1 block text-xs font-semibold tracking-normal text-orange-100 normal-case [text-shadow:none] sm:text-sm">
+                  Opens Google Drive in a new tab · 30 minutes
+                </span>
+              </a>
+            ))}
+            {(missing.length > 0 || webinars.length === 0) && (
               <div className="rounded-md border-2 border-amber-500 bg-white p-4 text-left text-gray-900">
                 <p className="font-black">📩 Your webinar link is in your email</p>
                 <p className="mt-1 text-sm text-gray-700">
