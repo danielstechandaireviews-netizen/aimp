@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
   const photoH = story ? 400 : landscape ? 420 : 340;
   const stickerSize = story ? 210 : landscape ? 170 : 200;
 
-  const brandRow = (
+  const brandLogo = (
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <div
         style={{
@@ -83,6 +83,30 @@ export async function GET(request: NextRequest) {
     </div>
   );
 
+  const yearBadge = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        border: `3px solid ${gold}`,
+        borderRadius: 18,
+        padding: landscape ? "4px 16px" : "6px 22px",
+        lineHeight: 1,
+      }}
+    >
+      <span style={{ display: "flex", fontSize: landscape ? 13 : 17, fontWeight: 800, letterSpacing: 4, color: gold, textTransform: "uppercase", marginTop: 4 }}>New year</span>
+      <span style={{ display: "flex", fontSize: landscape ? 40 : 54, fontWeight: 800, color: "#ffffff", letterSpacing: -1, marginTop: 2 }}>2027</span>
+    </div>
+  );
+
+  const brandRow = (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      {brandLogo}
+      {yearBadge}
+    </div>
+  );
+
   const labelPill = (
     <div
       style={{
@@ -98,7 +122,7 @@ export async function GET(request: NextRequest) {
         borderRadius: 999,
       }}
     >
-      AI Mastery · 3 live masterclasses{landscape ? "" : " · 100% online"}
+      Kick-start 2027 with AI hard skills
     </div>
   );
 
@@ -243,7 +267,7 @@ export async function GET(request: NextRequest) {
       {labelPill}
       {headlineBlock}
       <div style={{ display: "flex", fontSize: story ? 34 : 29, fontWeight: 600, color: soft, lineHeight: 1.3 }}>
-        AI agents, AI apps and AI automations: learn to build them live, then turn them into income.
+        New year, new skills. Build AI agents, AI apps and AI automations in 3 live masterclasses, then turn them into income.
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: story ? 50 : 100 }}>
         {programRows}
