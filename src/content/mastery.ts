@@ -24,7 +24,7 @@ export interface MasteryProgram {
   name: string;
   title: string;
   dates: string;
-  /** Shown under the countdown, e.g. "Starts Friday, January 16 · 7:00 PM WAT". */
+  /** Shown under the countdown, e.g. "Starts Friday, January 1 · 7:00 PM WAT". */
   starts: string;
   schedule: string;
   startsAt: string;
@@ -75,7 +75,7 @@ export const masteryBundle = {
   id: "mastery-bundle-2027-01",
   name: "Mastery Bundle",
   title: "All 3 Mastery Masterclasses",
-  dates: "January 16 – February 1, 2027",
+  dates: "January 1–3, 2027",
   price: 35,
   /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
   priceNGN: 48000 as number | null,
@@ -149,10 +149,10 @@ const agent: MasteryProgram = {
   path: "/AgentMastery",
   name: "Agent Mastery",
   title: "Agent Mastery Masterclass",
-  dates: "January 16–18, 2027",
-  starts: "Starts Friday, January 16 · 7:00 PM WAT",
+  dates: "January 1–3, 2027",
+  starts: "Starts Friday, January 1 · 7:00 PM WAT",
   schedule: agentSchedule,
-  startsAt: "2027-01-16T19:00:00+01:00",
+  startsAt: "2027-01-01T19:00:00+01:00",
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
@@ -261,10 +261,10 @@ const app: MasteryProgram = {
   path: "/AppMastery",
   name: "App Mastery",
   title: "App Mastery Masterclass",
-  dates: "January 23–25, 2027",
-  starts: "Starts Friday, January 23 · 7:00 PM WAT",
+  dates: "January 1–3, 2027",
+  starts: "Starts Friday, January 1 · 7:00 PM WAT",
   schedule: appSchedule,
-  startsAt: "2027-01-23T19:00:00+01:00",
+  startsAt: "2027-01-01T19:00:00+01:00",
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
@@ -369,10 +369,10 @@ const automation: MasteryProgram = {
   path: "/AutomationMastery",
   name: "Automation Mastery",
   title: "Automation Mastery Masterclass",
-  dates: "January 30 – February 1, 2027",
-  starts: "Starts Friday, January 30 · 7:00 PM WAT",
+  dates: "January 1–3, 2027",
+  starts: "Starts Friday, January 1 · 7:00 PM WAT",
   schedule: automationSchedule,
-  startsAt: "2027-01-30T19:00:00+01:00",
+  startsAt: "2027-01-01T19:00:00+01:00",
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
