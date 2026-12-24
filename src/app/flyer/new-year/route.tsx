@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
     });
   const fireworks = landscape
     ? [...burst(470, 120, 90, gold, "a"), ...burst(70, 520, 60, green, "b")]
-    : [...burst(width - 170, story ? 360 : 230, 130, gold, "a"), ...burst(130, story ? 330 : 210, 80, violet, "b")];
+    : [...burst(width - 100, story ? 290 : 175, 80, gold, "a"), ...burst(70, story ? 270 : 165, 55, violet, "b")];
 
   const yearSize = story ? 380 : landscape ? 190 : 330;
 
@@ -143,11 +143,11 @@ export async function GET(request: NextRequest) {
     </div>
   );
 
-  const happyNewYear = (
+  const beforeYou = (
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <div style={{ display: "flex", width: landscape ? 36 : 60, height: 3, background: gold }} />
       <span style={{ display: "flex", fontSize: story ? 36 : landscape ? 20 : 32, fontWeight: 800, letterSpacing: landscape ? 6 : 10, color: gold }}>
-        HAPPY NEW YEAR
+        IS ALREADY BEFORE YOU
       </span>
       <div style={{ display: "flex", width: landscape ? 36 : 60, height: 3, background: gold }} />
     </div>
@@ -173,9 +173,10 @@ export async function GET(request: NextRequest) {
   const caption = (
     <div style={{ display: "flex", flexDirection: "column", alignItems: landscape ? "flex-start" : "center", gap: landscape ? 6 : 12 }}>
       <div style={{ display: "flex", fontSize: story ? 72 : landscape ? 38 : 62, fontWeight: 800, lineHeight: 1.05, color: "#ffffff", letterSpacing: -1 }}>
-        This is your year to learn AI.
+        What&apos;s your AI plan?
       </div>
-      <div style={{ display: "flex", fontSize: story ? 38 : landscape ? 22 : 33, fontWeight: 600, color: green }}>New year. New skills. New income.</div>
+      <div style={{ display: "flex", fontSize: story ? 38 : landscape ? 21 : 33, fontWeight: 600, color: "#e4e2f2" }}>Maximize AI for business profit.</div>
+      <div style={{ display: "flex", fontSize: story ? 38 : landscape ? 21 : 33, fontWeight: 800, color: green }}>Learn new AI skills that pay you forever.</div>
     </div>
   );
 
@@ -263,8 +264,8 @@ export async function GET(request: NextRequest) {
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 520 }}>
         {logo}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {happyNewYear}
           {year}
+          {beforeYou}
         </div>
         {caption}
       </div>
@@ -288,8 +289,8 @@ export async function GET(request: NextRequest) {
         <span style={{ display: "flex", fontSize: story ? 24 : 21, fontWeight: 800, letterSpacing: 3, color: muted }}>AI MASTERY</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: story ? 20 : 12 }}>
-        {happyNewYear}
         {year}
+        {beforeYou}
       </div>
       {caption}
       <div style={{ display: "flex", flexDirection: "column", gap: story ? 20 : 14 }}>
