@@ -25,6 +25,9 @@ const muted = "#b9b6d3";
 const sizes = { portrait: [1080, 1350], story: [1080, 1920], landscape: [1200, 630] } as const;
 type Format = keyof typeof sizes;
 
+/** Bootcamp start date shown on the ?focus=bootcamp version. 2027-01-04 is a Monday. */
+const BOOTCAMP_START = "Monday, January 4";
+
 /** Where the banner sends people: the training page lists every programme. */
 const LINK_PATH = "/training";
 
@@ -55,6 +58,7 @@ function offers() {
  * New Year 2027 banner for AIMoniPoint's main programmes: Full Courses, Bootcamp, 1-on-1 Mentoring and Community Courses.
  * /flyer/programs, plus ?format=portrait (1080×1350) | story (1080×1920) | landscape (1200×630).
  * Same look as /flyer/new-year. The QR code opens /training.
+ * Add ?focus=bootcamp for the version that features the January bootcamp, with the other 3 programmes below it.
  */
 export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("format");
@@ -62,6 +66,7 @@ export async function GET(request: NextRequest) {
   const [width, height] = sizes[format];
   const story = format === "story";
   const landscape = format === "landscape";
+  const focusBootcamp = request.nextUrl.searchParams.get("focus") === "bootcamp";
 
   const [[semibold, extrabold], photo, qrCode] = await Promise.all([
     fonts,
@@ -122,7 +127,7 @@ export async function GET(request: NextRequest) {
     ? [...burst(470, 120, 90, gold, "a"), ...burst(70, 520, 60, green, "b")]
     : [...burst(width - 100, story ? 290 : 175, 80, gold, "a"), ...burst(70, story ? 270 : 165, 55, violet, "b")];
 
-  const yearSize = story ? 340 : landscape ? 170 : 270;
+  const yearSize = focusBootcamp ? (story ? 280 : landscape ? 150 : 200) : story ? 340 : landscape ? 170 : 270;
 
   const logo = (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -261,6 +266,125 @@ export async function GET(request: NextRequest) {
     </div>
   );
 
+  // ?focus=bootcamp: the bootcamp as one large card, the rest as a compact row.
+  const bootcamp = items.find((o) => o.name === "Bootcamp")!;
+  const others = items.filter((o) => o !== bootcamp);
+  const routeChip = (label: string, color: string) => (
+    <div
+      key={label}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: landscape ? 6 : 10,
+        padding: story ? "10px 18px" : landscape ? "4px 10px" : "8px 15px",
+        borderRadius: 999,
+        background: "rgba(255,255,255,0.08)",
+        border: `2px solid ${color}`,
+        fontSize: story ? 25 : landscape ? 13 : 21,
+        fontWeight: 800,
+      }}
+    >
+      <div style={{ display: "flex", width: landscape ? 8 : 12, height: landscape ? 8 : 12, borderRadius: 999, background: color }} />
+      {label}
+    </div>
+  );
+  const featuredBootcamp = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        padding: 4,
+        borderRadius: landscape ? 22 : 30,
+        backgroundImage: `linear-gradient(135deg, ${gold}, ${violet}, ${green})`,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: story ? 18 : landscape ? 7 : 13,
+          padding: story ? "28px 30px" : landscape ? "12px 18px" : "22px 26px",
+          borderRadius: landscape ? 19 : 27,
+          background: "#151331",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div
+            style={{
+              display: "flex",
+              padding: story ? "8px 20px" : landscape ? "3px 12px" : "6px 16px",
+              borderRadius: 999,
+              background: gold,
+              color: ink,
+              fontSize: story ? 25 : landscape ? 13 : 21,
+              fontWeight: 800,
+              letterSpacing: 2,
+              textTransform: "uppercase",
+            }}
+          >
+            Starts {BOOTCAMP_START}
+          </div>
+          <span style={{ display: "flex", fontSize: story ? 21 : landscape ? 11 : 18, fontWeight: 800, letterSpacing: 3, color: muted }}>LIVE · 1 MONTH</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ display: "flex", fontSize: story ? 30 : landscape ? 15 : 25, fontWeight: 800, color: gold }}>January 2027</span>
+            <span style={{ display: "flex", fontSize: story ? 62 : landscape ? 30 : 52, fontWeight: 800, lineHeight: 1, letterSpacing: -1 }}>AI Bootcamp</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <span style={{ display: "flex", fontSize: story ? 70 : landscape ? 34 : 58, fontWeight: 800, lineHeight: 1, color: gold }}>{bootcamp.price}</span>
+            <span style={{ display: "flex", fontSize: story ? 23 : landscape ? 12 : 19, fontWeight: 600, color: muted }}>per route</span>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: landscape ? 6 : 10 }}>
+          {routeChip("AI Apps", green)}
+          {routeChip("AI Automation", gold)}
+          {routeChip("AI Agents", violet)}
+        </div>
+        <span style={{ display: "flex", fontSize: story ? 24 : landscape ? 12 : 20, fontWeight: 600, color: "#e4e2f2" }}>
+          Pick your route · build real projects with feedback · 100% online, worldwide
+        </span>
+      </div>
+    </div>
+  );
+  const smallCard = (o: (typeof items)[number]) => (
+    <div
+      key={o.name}
+      style={{
+        display: "flex",
+        flexDirection: landscape ? "row" : "column",
+        alignItems: landscape ? "center" : "flex-start",
+        justifyContent: "space-between",
+        flex: landscape ? "none" : 1,
+        padding: story ? "18px 20px" : landscape ? "6px 14px" : "14px 18px",
+        borderRadius: 18,
+        background: "rgba(255,255,255,0.06)",
+        borderTop: landscape ? "none" : `5px solid ${o.accent}`,
+        borderLeft: landscape ? `5px solid ${o.accent}` : "none",
+      }}
+    >
+      <span style={{ display: "flex", fontSize: story ? 25 : landscape ? 15 : 21, fontWeight: 800, lineHeight: 1.1 }}>{o.name}</span>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginTop: landscape ? 0 : 6 }}>
+        <span style={{ display: "flex", fontSize: story ? 34 : landscape ? 17 : 29, fontWeight: 800, color: o.accent }}>{o.price}</span>
+        {o.price.startsWith("$") && (
+          <span style={{ display: "flex", fontSize: story ? 17 : landscape ? 10 : 14, fontWeight: 600, color: muted }}>{o.unit}</span>
+        )}
+      </div>
+    </div>
+  );
+  const offersBlock = focusBootcamp ? (
+    <div style={{ display: "flex", flexDirection: "column", gap: landscape ? 7 : story ? 20 : 14 }}>
+      {featuredBootcamp}
+      <span style={{ display: "flex", fontSize: story ? 21 : landscape ? 11 : 17, fontWeight: 800, letterSpacing: 3, color: muted }}>ALSO AVAILABLE</span>
+      <div style={{ display: "flex", flexDirection: landscape ? "column" : "row", gap: landscape ? 5 : 12 }}>{others.map(smallCard)}</div>
+    </div>
+  ) : (
+    <div style={{ display: "flex", flexDirection: "column", gap: landscape ? 7 : story ? 20 : 14 }}>
+      {offerGrid}
+      {routesBar}
+    </div>
+  );
+
   const body = landscape ? (
     <div style={{ display: "flex", flex: 1, gap: 44 }}>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 500 }}>
@@ -275,13 +399,12 @@ export async function GET(request: NextRequest) {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           {avatar(70)}
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ display: "flex", fontSize: 14, fontWeight: 800, letterSpacing: 3, color: gold }}>COURSES · BOOTCAMP · MENTORING</span>
+            <span style={{ display: "flex", fontSize: 14, fontWeight: 800, letterSpacing: 3, color: gold }}>{focusBootcamp ? "JANUARY AI BOOTCAMP" : "COURSES · BOOTCAMP · MENTORING"}</span>
             <span style={{ display: "flex", fontSize: 20, fontWeight: 800 }}>With {siteConfig.owner.name}</span>
           </div>
         </div>
-        {offerGrid}
-        {routesBar}
-        <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: green }}>See all: {displayUrl}</div>
+        {offersBlock}
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: green }}>{focusBootcamp ? "Register" : "See all"}: {displayUrl}</div>
       </div>
     </div>
   ) : (
@@ -295,10 +418,7 @@ export async function GET(request: NextRequest) {
         {beforeYou}
       </div>
       {caption}
-      <div style={{ display: "flex", flexDirection: "column", gap: story ? 20 : 14 }}>
-        {offerGrid}
-        {routesBar}
-      </div>
+      {offersBlock}
       {ctaCard}
     </div>
   );
