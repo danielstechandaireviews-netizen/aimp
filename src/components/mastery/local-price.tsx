@@ -32,7 +32,7 @@ function formatLocal(amount: number, currency: string) {
 
 /**
  * Shows the price in the visitor's own currency, in brackets after a USD price:
- * - Nigeria (or unknown location): the fixed naira price, e.g. "(₦20,000)".
+ * - Nigeria (or unknown location): the fixed naira price, e.g. "(₦22,364)".
  * - Elsewhere: an estimate from today's exchange rate, e.g. "(≈ CA$21)".
  * - US: nothing extra.
  */

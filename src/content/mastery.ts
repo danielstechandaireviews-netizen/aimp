@@ -79,7 +79,7 @@ export const masteryBundle = {
   dates: "January 1–3, 2027",
   price: 35,
   /** Naira price charged through Flutterwave. Leave null to hide the naira option. */
-  priceNGN: 48000 as number | null,
+  priceNGN: 52183 as number | null,
   /** Selfany checkout link for the bundle. Leave "" to fall back to WhatsApp payment. */
   selfanyUrl: "https://selfany.com/aibundlemastery",
   webinarUrl: "",
@@ -165,7 +165,7 @@ const agent: MasteryProgram = {
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: 20000,
+  priceNGN: 22364,
   selfanyUrl: "https://selfany.com/aiagentsmastery",
   webinarUrl: "",
   testimonials: [
@@ -257,7 +257,7 @@ const agent: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. Not even close. We build with visual, no-code tools and every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 15, priceNGN: 20000 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: agentSchedule, price: 15, priceNGN: 22364 }),
     { question: "Can I sell what I build to businesses?", answer: "Yes. That's the whole point. Day 3 covers packaging, pricing and finding your first client, so you leave with an offer, not just a demo." },
   ],
   closingQuote: "Using AI saves you time. Building AI pays you. I want you on the side that gets paid.",
@@ -277,7 +277,7 @@ const app: MasteryProgram = {
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: 20000,
+  priceNGN: 22364,
   selfanyUrl: "https://selfany.com/aiappmastery",
   webinarUrl: "",
   testimonials: appTestimonials,
@@ -365,7 +365,7 @@ const app: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. AI writes the code. You'll learn how to describe what you want, check the result and fix problems with AI's help. Some comfort with computers helps." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 15, priceNGN: 20000 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: appSchedule, price: 15, priceNGN: 22364 }),
     { question: "Will my app really be online?", answer: "Yes. On Day 2 we put apps online with a real link, using free or low-cost hosting." },
   ],
   closingQuote: "An idea in your notes app pays you nothing. A live app with a price tag can. Let's build yours.",
@@ -385,7 +385,7 @@ const automation: MasteryProgram = {
   price: 15,
   compareAtPrice: null,
   replay: "14-day replay access",
-  priceNGN: 20000,
+  priceNGN: 22364,
   selfanyUrl: "https://selfany.com/aiautomationmastery",
   webinarUrl: "",
   testimonials: [
@@ -477,7 +477,7 @@ const automation: MasteryProgram = {
   notForYou: notForYouBase,
   faqs: [
     { question: "Do I need to know how to code?", answer: "No. We build with visual tools like n8n and Make, where you connect steps on a canvas. Every step is shown live." },
-    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 15, priceNGN: 20000 }),
+    ...commonFaqs({ replay: "14-day replay access", schedule: automationSchedule, price: 15, priceNGN: 22364 }),
     { question: "Which tools will we use?", answer: "Mainly n8n, with notes on Make and Zapier, plus Google Sheets, Gmail, WhatsApp and an AI model. We use free tiers wherever possible." },
   ],
   closingQuote: "Every business has work a machine should be doing. Learn to build that machine, and get paid every month to keep it running.",
